@@ -76,6 +76,8 @@ void RunMainLoop(platform::Window& window, AppState& state)
             ShowOpenFileDialog(state);
         if (state.is_export_requested)
             ExportActiveChart(state);
+        if (state.is_save_to_config_requested)
+            SaveViewToConfig(state);
     }
 }
 }

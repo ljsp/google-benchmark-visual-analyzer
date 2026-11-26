@@ -1,0 +1,50 @@
+{
+  "defaults": { "size": [800, 450], "theme": "auto", "background": "transparent", "textAs": "text" },
+  "charts": [
+    {
+      "input": "tests/fixtures/scaling.json",
+      "view": "scaling",
+      "filter": "Sort",
+      "title": "Sorting 64 to 65536 ints",
+      "xTitle": "Elements",
+      "out": "docs/screenshots/scaling.svg"
+    },
+    {
+      "input": "tests/fixtures/scaling.json",
+      "view": "bar",
+      "filter": "/4096$",
+      "horizontal": true,
+      "title": "Sorting and searching 4096 ints",
+      "out": "docs/screenshots/bar.svg"
+    },
+    {
+      "input": "tests/fixtures/counters.json",
+      "view": "counter",
+      "metric": "bytes_per_second",
+      "title": "Copy throughput by block size",
+      "xTitle": "Block size (bytes)",
+      "legend": "bottom",
+      "out": "docs/screenshots/throughput.svg"
+    },
+    {
+      "input": "tests/fixtures/repetitions.json",
+      "view": "bar",
+      "filter": "VectorAccumulate",
+      "groupBy": "argument",
+      "title": "Summing a vector, mean of 5 repetitions",
+      "xTitle": "Elements",
+      "out": "docs/screenshots/repetitions.svg"
+    },
+    {
+      "input": "tests/fixtures/counters.json",
+      "view": "counter",
+      "metric": "bytes_per_second",
+      "title": "Copy throughput by block size",
+      "xTitle": "Block size (bytes)",
+      "legend": "bottom",
+      "theme": "publication",
+      "out": "docs/screenshots/throughput.png",
+      "scale": 2
+    }
+  ]
+}

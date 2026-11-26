@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="gbva-chart" viewBox="0 0 800 450" width="800" height="450" role="img" aria-labelledby="gbva-211cdb30-title gbva-211cdb30-desc">
+  <title id="gbva-211cdb30-title">Copy throughput by block size</title>
+  <desc id="gbva-211cdb30-desc">Throughput (GiB/s) by Block size (bytes). Release build, 20 CPUs</desc>
+  <style>
+    .gbva-chart text{font-family:Inter, 'Segoe UI', sans-serif}
+    .gbva-title{font-size:22px}
+    .gbva-subtitle{font-size:15px}
+    .gbva-label{font-size:15px}
+    .gbva-tick{font-size:14px}
+    .gbva-grid,.gbva-axis{stroke-width:1;fill:none}
+    .gbva-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+    .gbva-fit{stroke-dasharray:6 4;opacity:0.85}
+    .gbva-error{fill:none;stroke-width:1.25;opacity:0.75}
+    .gbva-legend-box{fill-opacity:0.85;stroke-width:1}
+    .gbva-background{fill:#ffffff}
+    .gbva-text{fill:#1f2328}
+    .gbva-muted{fill:#59636e}
+    .gbva-grid{stroke:#e1e4e8}
+    .gbva-axis{stroke:#6e7781}
+    .gbva-error{stroke:#1f2328}
+    .gbva-legend-box{fill:#ffffff;stroke:#e1e4e8}
+    .gbva-fill-0{fill:#0072b2}
+    .gbva-stroke-0{stroke:#0072b2}
+    .gbva-fill-1{fill:#e69f00}
+    .gbva-stroke-1{stroke:#e69f00}
+    .gbva-fill-2{fill:#009e73}
+    .gbva-stroke-2{stroke:#009e73}
+    .gbva-fill-3{fill:#d55e00}
+    .gbva-stroke-3{stroke:#d55e00}
+    .gbva-fill-4{fill:#56b4e9}
+    .gbva-stroke-4{stroke:#56b4e9}
+    .gbva-fill-5{fill:#cc79a7}
+    .gbva-stroke-5{stroke:#cc79a7}
+    .gbva-fill-6{fill:#999999}
+    .gbva-stroke-6{stroke:#999999}
+    .gbva-fill-7{fill:#b8a400}
+    .gbva-stroke-7{stroke:#b8a400}
+    .gbva-fill-faster{fill:#0072b2}
+    .gbva-stroke-faster{stroke:#0072b2}
+    .gbva-fill-slower{fill:#d55e00}
+    .gbva-stroke-slower{stroke:#d55e00}
+    .gbva-fill-unchanged{fill:#999999}
+    .gbva-stroke-unchanged{stroke:#999999}
+    @media (prefers-color-scheme: dark) {
+      .gbva-background{fill:#1e1f22}
+      .gbva-text{fill:#e6e6e6}
+      .gbva-muted{fill:#a0a4ab}
+      .gbva-grid{stroke:#3a3d42}
+      .gbva-axis{stroke:#8a8f98}
+      .gbva-error{stroke:#e6e6e6}
+      .gbva-legend-box{fill:#1e1f22;stroke:#3a3d42}
+      .gbva-fill-0{fill:#56b4e9}
+      .gbva-stroke-0{stroke:#56b4e9}
+      .gbva-fill-1{fill:#e69f00}
+      .gbva-stroke-1{stroke:#e69f00}
+      .gbva-fill-2{fill:#2ec4a0}
+      .gbva-stroke-2{stroke:#2ec4a0}
+      .gbva-fill-3{fill:#ff7a33}
+      .gbva-stroke-3{stroke:#ff7a33}
+      .gbva-fill-4{fill:#cc79a7}
+      .gbva-stroke-4{stroke:#cc79a7}
+      .gbva-fill-5{fill:#f0e442}
+      .gbva-stroke-5{stroke:#f0e442}
+      .gbva-fill-6{fill:#4d9fe0}
+      .gbva-stroke-6{stroke:#4d9fe0}
+      .gbva-fill-7{fill:#bbbbbb}
+      .gbva-stroke-7{stroke:#bbbbbb}
+      .gbva-fill-faster{fill:#56b4e9}
+      .gbva-stroke-faster{stroke:#56b4e9}
+      .gbva-fill-slower{fill:#ff7a33}
+      .gbva-stroke-slower{stroke:#ff7a33}
+      .gbva-fill-unchanged{fill:#8a8f98}
+      .gbva-stroke-unchanged{stroke:#8a8f98}
+    }
+  </style>
+  <defs>
+    <clipPath id="gbva-211cdb30-plot">
+      <rect x="77.46" y="82.77" width="681.77" height="260.64"/>
+    </clipPath>
+  </defs>
+  <path class="gbva-grid" d="M77.46 343.41H759.23M77.46 256.53H759.23M77.46 169.65H759.23M77.46 82.77H759.23M77.46 82.77V343.41M223.55 82.77V343.41M369.65 82.77V343.41M515.74 82.77V343.41M661.83 82.77V343.41"/>
+  <g clip-path="url(#gbva-211cdb30-plot)">
+    <polyline class="gbva-line gbva-stroke-0" points="77.46,313.71 174.86,277.42 272.25,191.37 369.65,130.55 467.04,219.57 564.44,292.95 661.83,298.36 759.23,321.29"/>
+    <g class="gbva-fill-0">
+      <circle cx="77.46" cy="313.71" r="4"/>
+      <circle cx="174.86" cy="277.42" r="4"/>
+      <circle cx="272.25" cy="191.37" r="4"/>
+      <circle cx="369.65" cy="130.55" r="4"/>
+      <circle cx="467.04" cy="219.57" r="4"/>
+      <circle cx="564.44" cy="292.95" r="4"/>
+      <circle cx="661.83" cy="298.36" r="4"/>
+      <circle cx="759.23" cy="321.29" r="4"/>
+    </g>
+    <polyline class="gbva-line gbva-stroke-1" points="77.46,310.41 174.86,276.89 272.25,185.74 369.65,173.12 467.04,217.27 564.44,298 661.83,325.25 759.23,320.24"/>
+    <g class="gbva-fill-1">
+      <circle cx="77.46" cy="310.41" r="4"/>
+      <circle cx="174.86" cy="276.89" r="4"/>
+      <circle cx="272.25" cy="185.74" r="4"/>
+      <circle cx="369.65" cy="173.12" r="4"/>
+      <circle cx="467.04" cy="217.27" r="4"/>
+      <circle cx="564.44" cy="298" r="4"/>
+      <circle cx="661.83" cy="325.25" r="4"/>
+      <circle cx="759.23" cy="320.24" r="4"/>
+    </g>
+    <polyline class="gbva-line gbva-stroke-2" points="77.46,313.71 174.86,280.8 272.25,185.03 369.65,170.64 467.04,217.27 564.44,292.95 661.83,298.36 759.23,321.29"/>
+    <g class="gbva-fill-2">
+      <circle cx="77.46" cy="313.71" r="4"/>
+      <circle cx="174.86" cy="280.8" r="4"/>
+      <circle cx="272.25" cy="185.03" r="4"/>
+      <circle cx="369.65" cy="170.64" r="4"/>
+      <circle cx="467.04" cy="217.27" r="4"/>
+      <circle cx="564.44" cy="292.95" r="4"/>
+      <circle cx="661.83" cy="298.36" r="4"/>
+      <circle cx="759.23" cy="321.29" r="4"/>
+    </g>
+  </g>
+  <path class="gbva-axis" d="M77.46 343.41H759.23M77.46 82.77V343.41M77.46 343.41v5M223.55 343.41v5M369.65 343.41v5M515.74 343.41v5M661.83 343.41v5M77.46 343.41h-5M77.46 256.53h-5M77.46 169.65h-5M77.46 82.77h-5"/>
+  <text x="77.46" y="365.97" class="gbva-tick gbva-muted" text-anchor="middle">64</text>
+  <text x="223.55" y="365.97" class="gbva-tick gbva-muted" text-anchor="middle">512</text>
+  <text x="369.65" y="365.97" class="gbva-tick gbva-muted" text-anchor="middle">4096</text>
+  <text x="515.74" y="365.97" class="gbva-tick gbva-muted" text-anchor="middle">32768</text>
+  <text x="661.83" y="365.97" class="gbva-tick gbva-muted" text-anchor="middle">262144</text>
+  <text x="68.46" y="348.5" class="gbva-tick gbva-muted" text-anchor="end">0</text>
+  <text x="68.46" y="261.62" class="gbva-tick gbva-muted" text-anchor="end">100</text>
+  <text x="68.46" y="174.74" class="gbva-tick gbva-muted" text-anchor="end">200</text>
+  <text x="68.46" y="87.86" class="gbva-tick gbva-muted" text-anchor="end">300</text>
+  <text x="418.35" y="391.88" class="gbva-label gbva-text" text-anchor="middle">Block size (bytes)</text>
+  <text x="25.07" y="218.55" class="gbva-label gbva-text" text-anchor="middle" transform="rotate(-90 25.07 213.09)">Throughput (GiB/s)</text>
+  <text x="16" y="37.31" class="gbva-title gbva-text">Copy throughput by block size</text>
+  <text x="16" y="61.15" class="gbva-subtitle gbva-muted">Release build, 20 CPUs</text>
+  <g class="gbva-legend">
+    <path class="gbva-line gbva-stroke-0" d="M204.02 418.13h18"/>
+    <circle class="gbva-fill-0" cx="213.02" cy="418.13" r="4"/>
+    <text x="228.02" y="423.59" class="gbva-label gbva-text">BM_Memcpy</text>
+    <path class="gbva-line gbva-stroke-1" d="M336.06 418.13h18"/>
+    <circle class="gbva-fill-1" cx="345.06" cy="418.13" r="4"/>
+    <text x="360.06" y="423.59" class="gbva-label gbva-text">BM_Memmove</text>
+    <path class="gbva-line gbva-stroke-2" d="M480.93 418.13h18"/>
+    <circle class="gbva-fill-2" cx="489.93" cy="418.13" r="4"/>
+    <text x="504.93" y="423.59" class="gbva-label gbva-text">BM_StdCopy</text>
+  </g>
+</svg>

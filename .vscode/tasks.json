@@ -43,7 +43,7 @@
       "problemMatcher": ["$msCompile"]
     },
     {
-      // The batch command arrives in milestone M6.
+      // Writes every image listed in site-charts.json (docs/screenshots/).
       "label": "render website images",
       "type": "process",
       "command": "${workspaceFolder}/build/msvc-release/bin/gbva.exe",

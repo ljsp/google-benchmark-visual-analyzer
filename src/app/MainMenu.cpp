@@ -23,6 +23,8 @@ void DrawFileMenu(AppState& state)
     const bool shows_chart = has_selection && ChartViewFor(state, state.active_view) != nullptr;
     if (ImGui::MenuItem("Export view...", "Ctrl+E", false, shows_chart))
         state.is_export_requested = true;
+    if (ImGui::MenuItem("Save view to config...", nullptr, false, shows_chart))
+        state.is_save_to_config_requested = true;
     if (ImGui::MenuItem("Open last export", nullptr, false, state.export_settings.last_export_path.has_value()))
         OpenLastExport(state);
     ImGui::Separator();

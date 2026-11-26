@@ -19,6 +19,16 @@ constexpr float fit_line_weight_ratio = 0.75F;
 constexpr float fit_line_alpha = 0.8F;
 constexpr float error_bar_alpha = 0.8F;
 constexpr std::size_t log_tick_maximum = 10;
+constexpr std::size_t log_tick_minimum = 3;
+constexpr float font_sizes_per_log_tick = 5.0F;
+
+// Few enough power-of-two ticks that their labels never touch, whatever the plot width.
+std::size_t LogTickLimit()
+{
+    const float width_in_font_sizes = ImGui::GetContentRegionAvail().x / ImGui::GetFontSize();
+    const auto tick_count = static_cast<std::size_t>(std::max(width_in_font_sizes / font_sizes_per_log_tick, 0.0F));
+    return std::clamp(tick_count, log_tick_minimum, log_tick_maximum);
+}
 constexpr double category_padding = 0.5;
 
 ImVec4 ToImVec4(chart::Color color, float alpha_multiplier = 1.0F)
@@ -77,7 +87,7 @@ void SetupScale(ImAxis axis, const chart::Axis& spec_axis, chart::ValueRange dat
     {
         // ImPlot has no log2 scale: a custom transform, with ticks at powers of two.
         ImPlot::SetupAxisScale(axis, ForwardLog2, InverseLog2);
-        SetupTicks(axis, chart::ComputeLogTicks(data_range, chart::AxisScale::Log2, log_tick_maximum));
+        SetupTicks(axis, chart::ComputeLogTicks(data_range, chart::AxisScale::Log2, LogTickLimit()));
     }
 }
 

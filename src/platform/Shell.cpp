@@ -25,4 +25,9 @@ Expected<void, std::string> OpenWithDefaultApplication(const std::filesystem::pa
         return Unexpected(std::format("cannot open {}", PathToUtf8(file_path)));
     return {};
 }
+
+void UseUtf8ConsoleOutput()
+{
+    SetConsoleOutputCP(CP_UTF8);
+}
 }

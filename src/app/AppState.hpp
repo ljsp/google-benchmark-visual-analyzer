@@ -63,6 +63,7 @@ struct ExportSettings
     chart::ThemeKind theme = chart::ThemeKind::Auto;
     bool is_transparent = true;
     chart::TextMode text_mode = chart::TextMode::Text;
+    double pixel_scale = 2.0; // PNG pixels per SVG pixel
     std::optional<std::filesystem::path> last_export_path;
 };
 
@@ -76,6 +77,7 @@ struct AppState
     std::vector<LogEntry> log;
     bool is_open_dialog_requested = false;
     bool is_export_requested = false;
+    bool is_save_to_config_requested = false;
     bool is_about_requested = false;
     bool is_quit_requested = false;
 };

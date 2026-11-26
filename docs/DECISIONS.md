@@ -85,4 +85,5 @@ Choices not covered by [PLAN.md](PLAN.md), one line of reasoning each.
 - **Linear value axes always include zero**; log axes widen to the enclosing powers; long category labels rotate by 45 degrees when they do not fit their slot.
 - **A series colour role (palette, faster, slower, unchanged)** was added to `ChartSpec` now so the compare chart of M7 needs no format change.
 - **"Open last export" uses `ShellExecuteW`** in `src/platform/Shell.cpp`, the project's only direct Win32 call.
-- **Verified in Chrome (headless) in light and dark mode.** Edge is not installed on the development machine, and headless Firefox hung on the test page, so neither could be checked automatically.
+- **Verified in Chrome (headless) in light and dark mode.**
+  The GUI's native save dialog showed stray `/` characters in its file name field during automated runs driven by synthetic input (SendKeys and mouse_event on a French keyboard layout); the cause was not established, so the GUI export dialog needs a manual check. Edge is not installed on the development machine, and headless Firefox hung on the test page, so neither could be checked automatically.

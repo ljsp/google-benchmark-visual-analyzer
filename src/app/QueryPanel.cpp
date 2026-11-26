@@ -36,6 +36,8 @@ constexpr Choices<chart::TextMode, 2> text_mode_choices = {
     {{"Text elements", chart::TextMode::Text}, {"Glyph outlines", chart::TextMode::Paths}}};
 constexpr int smallest_image_side = 100;
 constexpr int largest_image_side = 8000;
+constexpr double smallest_pixel_scale = 0.5;
+constexpr double largest_pixel_scale = 4.0;
 
 template<class Value, std::size_t ChoiceCount>
 void DrawChoiceCombo(const char* label, Value& value, const Choices<Value, ChoiceCount>& choices)
@@ -186,6 +188,8 @@ void DrawExportOptions(ExportSettings& settings)
     DrawChoiceCombo("Theme", settings.theme, theme_choices);
     ImGui::Checkbox("Transparent background", &settings.is_transparent);
     DrawChoiceCombo("Text", settings.text_mode, text_mode_choices);
+    ImGui::InputDouble("PNG scale", &settings.pixel_scale, 0.5, 1.0, "%.1f");
+    settings.pixel_scale = std::clamp(settings.pixel_scale, smallest_pixel_scale, largest_pixel_scale);
 }
 }
 

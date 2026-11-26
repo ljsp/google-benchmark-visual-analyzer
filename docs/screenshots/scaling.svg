@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="gbva-chart" viewBox="0 0 800 450" width="800" height="450" role="img" aria-labelledby="gbva-ef62e496-title gbva-ef62e496-desc">
+  <title id="gbva-ef62e496-title">Sorting 64 to 65536 ints</title>
+  <desc id="gbva-ef62e496-desc">CPU time (ms) by Elements. Release build, 20 CPUs</desc>
+  <style>
+    .gbva-chart text{font-family:Inter, 'Segoe UI', sans-serif}
+    .gbva-title{font-size:22px}
+    .gbva-subtitle{font-size:15px}
+    .gbva-label{font-size:15px}
+    .gbva-tick{font-size:14px}
+    .gbva-grid,.gbva-axis{stroke-width:1;fill:none}
+    .gbva-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+    .gbva-fit{stroke-dasharray:6 4;opacity:0.85}
+    .gbva-error{fill:none;stroke-width:1.25;opacity:0.75}
+    .gbva-legend-box{fill-opacity:0.85;stroke-width:1}
+    .gbva-background{fill:#ffffff}
+    .gbva-text{fill:#1f2328}
+    .gbva-muted{fill:#59636e}
+    .gbva-grid{stroke:#e1e4e8}
+    .gbva-axis{stroke:#6e7781}
+    .gbva-error{stroke:#1f2328}
+    .gbva-legend-box{fill:#ffffff;stroke:#e1e4e8}
+    .gbva-fill-0{fill:#0072b2}
+    .gbva-stroke-0{stroke:#0072b2}
+    .gbva-fill-1{fill:#e69f00}
+    .gbva-stroke-1{stroke:#e69f00}
+    .gbva-fill-2{fill:#009e73}
+    .gbva-stroke-2{stroke:#009e73}
+    .gbva-fill-3{fill:#d55e00}
+    .gbva-stroke-3{stroke:#d55e00}
+    .gbva-fill-4{fill:#56b4e9}
+    .gbva-stroke-4{stroke:#56b4e9}
+    .gbva-fill-5{fill:#cc79a7}
+    .gbva-stroke-5{stroke:#cc79a7}
+    .gbva-fill-6{fill:#999999}
+    .gbva-stroke-6{stroke:#999999}
+    .gbva-fill-7{fill:#b8a400}
+    .gbva-stroke-7{stroke:#b8a400}
+    .gbva-fill-faster{fill:#0072b2}
+    .gbva-stroke-faster{stroke:#0072b2}
+    .gbva-fill-slower{fill:#d55e00}
+    .gbva-stroke-slower{stroke:#d55e00}
+    .gbva-fill-unchanged{fill:#999999}
+    .gbva-stroke-unchanged{stroke:#999999}
+    @media (prefers-color-scheme: dark) {
+      .gbva-background{fill:#1e1f22}
+      .gbva-text{fill:#e6e6e6}
+      .gbva-muted{fill:#a0a4ab}
+      .gbva-grid{stroke:#3a3d42}
+      .gbva-axis{stroke:#8a8f98}
+      .gbva-error{stroke:#e6e6e6}
+      .gbva-legend-box{fill:#1e1f22;stroke:#3a3d42}
+      .gbva-fill-0{fill:#56b4e9}
+      .gbva-stroke-0{stroke:#56b4e9}
+      .gbva-fill-1{fill:#e69f00}
+      .gbva-stroke-1{stroke:#e69f00}
+      .gbva-fill-2{fill:#2ec4a0}
+      .gbva-stroke-2{stroke:#2ec4a0}
+      .gbva-fill-3{fill:#ff7a33}
+      .gbva-stroke-3{stroke:#ff7a33}
+      .gbva-fill-4{fill:#cc79a7}
+      .gbva-stroke-4{stroke:#cc79a7}
+      .gbva-fill-5{fill:#f0e442}
+      .gbva-stroke-5{stroke:#f0e442}
+      .gbva-fill-6{fill:#4d9fe0}
+      .gbva-stroke-6{stroke:#4d9fe0}
+      .gbva-fill-7{fill:#bbbbbb}
+      .gbva-stroke-7{stroke:#bbbbbb}
+      .gbva-fill-faster{fill:#56b4e9}
+      .gbva-stroke-faster{stroke:#56b4e9}
+      .gbva-fill-slower{fill:#ff7a33}
+      .gbva-stroke-slower{stroke:#ff7a33}
+      .gbva-fill-unchanged{fill:#8a8f98}
+      .gbva-stroke-unchanged{stroke:#8a8f98}
+    }
+  </style>
+  <defs>
+    <clipPath id="gbva-ef62e496-plot">
+      <rect x="60.19" y="82.77" width="702.5" height="299.14"/>
+    </clipPath>
+  </defs>
+  <path class="gbva-grid" d="M60.19 381.91H762.69M60.19 232.34H762.69M60.19 82.77H762.69M60.19 82.77V381.91M200.69 82.77V381.91M341.19 82.77V381.91M481.69 82.77V381.91M622.19 82.77V381.91M762.69 82.77V381.91"/>
+  <g clip-path="url(#gbva-ef62e496-plot)">
+    <polyline class="gbva-line gbva-stroke-0" points="60.19,381.89 200.69,381.78 341.19,381.09 481.69,371.52 622.19,323.16 762.69,122.24"/>
+    <g class="gbva-fill-0">
+      <circle cx="60.19" cy="381.89" r="4"/>
+      <circle cx="200.69" cy="381.78" r="4"/>
+      <circle cx="341.19" cy="381.09" r="4"/>
+      <circle cx="481.69" cy="371.52" r="4"/>
+      <circle cx="622.19" cy="323.16" r="4"/>
+      <circle cx="762.69" cy="122.24" r="4"/>
+    </g>
+    <polyline class="gbva-line gbva-stroke-1" points="60.19,381.89 200.69,381.81 341.19,381.45 481.69,372.78 622.19,329.85 762.69,148.21"/>
+    <g class="gbva-fill-1">
+      <circle cx="60.19" cy="381.89" r="4"/>
+      <circle cx="200.69" cy="381.81" r="4"/>
+      <circle cx="341.19" cy="381.45" r="4"/>
+      <circle cx="481.69" cy="372.78" r="4"/>
+      <circle cx="622.19" cy="329.85" r="4"/>
+      <circle cx="762.69" cy="148.21" r="4"/>
+    </g>
+    <polyline class="gbva-line gbva-stroke-2" points="60.19,381.89 200.69,381.39 341.19,375.36 481.69,265.06"/>
+    <g class="gbva-fill-2">
+      <circle cx="60.19" cy="381.89" r="4"/>
+      <circle cx="200.69" cy="381.39" r="4"/>
+      <circle cx="341.19" cy="375.36" r="4"/>
+      <circle cx="481.69" cy="265.06" r="4"/>
+    </g>
+    <polyline class="gbva-line gbva-fit gbva-stroke-0" points="60.19,381.82 71.34,381.8 82.49,381.79 93.65,381.77 104.8,381.75 115.95,381.72 127.1,381.7 138.25,381.67 149.4,381.63 160.55,381.59 171.7,381.55 182.85,381.5 194,381.44 205.15,381.38 216.3,381.3 227.45,381.22 238.6,381.12 249.76,381.02 260.91,380.89 272.06,380.75 283.21,380.6 294.36,380.42 305.51,380.22 316.66,379.99 327.81,379.73 338.96,379.44 350.11,379.1 361.26,378.73 372.41,378.3 383.56,377.82 394.72,377.28 405.87,376.66 417.02,375.97 428.17,375.18 439.32,374.29 450.47,373.29 461.62,372.15 472.77,370.87 483.92,369.42 495.07,367.78 506.22,365.94 517.37,363.85 528.52,361.49 539.67,358.83 550.83,355.83 561.98,352.44 573.13,348.61 584.28,344.3 595.43,339.43 606.58,333.93 617.73,327.74 628.88,320.75 640.03,312.86 651.18,303.97 662.33,293.95 673.48,282.65 684.63,269.91 695.78,255.56 706.94,239.37 718.09,221.13 729.24,200.58 740.39,177.42 751.54,151.33 762.69,121.93"/>
+    <polyline class="gbva-line gbva-fit gbva-stroke-1" points="60.19,381.83 71.34,381.81 82.49,381.8 93.65,381.78 104.8,381.76 115.95,381.74 127.1,381.72 138.25,381.69 149.4,381.66 160.55,381.63 171.7,381.59 182.85,381.54 194,381.49 205.15,381.43 216.3,381.36 227.45,381.29 238.6,381.2 249.76,381.11 260.91,381 272.06,380.87 283.21,380.73 294.36,380.57 305.51,380.39 316.66,380.18 327.81,379.95 338.96,379.68 350.11,379.39 361.26,379.05 372.41,378.67 383.56,378.23 394.72,377.74 405.87,377.19 417.02,376.57 428.17,375.86 439.32,375.06 450.47,374.16 461.62,373.13 472.77,371.98 483.92,370.68 495.07,369.21 506.22,367.54 517.37,365.67 528.52,363.55 539.67,361.15 550.83,358.45 561.98,355.41 573.13,351.97 584.28,348.08 595.43,343.7 606.58,338.76 617.73,333.19 628.88,326.91 640.03,319.82 651.18,311.82 662.33,302.81 673.48,292.65 684.63,281.19 695.78,268.28 706.94,253.73 718.09,237.32 729.24,218.84 740.39,198.01 751.54,174.55 762.69,148.11"/>
+    <polyline class="gbva-line gbva-fit gbva-stroke-2" points="60.19,381.88 66.88,381.88 73.57,381.87 80.26,381.87 86.96,381.86 93.65,381.86 100.34,381.85 107.03,381.84 113.72,381.83 120.41,381.82 127.1,381.8 133.79,381.79 140.48,381.77 147.17,381.75 153.86,381.73 160.55,381.7 167.24,381.68 173.93,381.64 180.62,381.6 187.31,381.56 194,381.51 200.69,381.45 207.38,381.39 214.07,381.32 220.76,381.23 227.45,381.14 234.14,381.03 240.84,380.9 247.53,380.76 254.22,380.6 260.91,380.41 267.6,380.2 274.29,379.96 280.98,379.69 287.67,379.37 294.36,379.01 301.05,378.61 307.74,378.14 314.43,377.61 321.12,377 327.81,376.3 334.5,375.51 341.19,374.61 347.88,373.58 354.57,372.4 361.26,371.06 367.95,369.53 374.64,367.78 381.33,365.79 388.02,363.52 394.72,360.92 401.41,357.96 408.1,354.58 414.79,350.72 421.48,346.31 428.17,341.29 434.86,335.56 441.55,329.01 448.24,321.55 454.93,313.03 461.62,303.31 468.31,292.21 475,279.55 481.69,265.11"/>
+  </g>
+  <path class="gbva-axis" d="M60.19 381.91H762.69M60.19 82.77V381.91M60.19 381.91v5M200.69 381.91v5M341.19 381.91v5M481.69 381.91v5M622.19 381.91v5M762.69 381.91v5M60.19 381.91h-5M60.19 232.34h-5M60.19 82.77h-5"/>
+  <text x="60.19" y="404.47" class="gbva-tick gbva-muted" text-anchor="middle">64</text>
+  <text x="200.69" y="404.47" class="gbva-tick gbva-muted" text-anchor="middle">256</text>
+  <text x="341.19" y="404.47" class="gbva-tick gbva-muted" text-anchor="middle">1024</text>
+  <text x="481.69" y="404.47" class="gbva-tick gbva-muted" text-anchor="middle">4096</text>
+  <text x="622.19" y="404.47" class="gbva-tick gbva-muted" text-anchor="middle">16384</text>
+  <text x="762.69" y="404.47" class="gbva-tick gbva-muted" text-anchor="middle">65536</text>
+  <text x="51.19" y="387" class="gbva-tick gbva-muted" text-anchor="end">0</text>
+  <text x="51.19" y="237.43" class="gbva-tick gbva-muted" text-anchor="end">2</text>
+  <text x="51.19" y="87.86" class="gbva-tick gbva-muted" text-anchor="end">4</text>
+  <text x="411.44" y="430.38" class="gbva-label gbva-text" text-anchor="middle">Elements</text>
+  <text x="25.07" y="237.8" class="gbva-label gbva-text" text-anchor="middle" transform="rotate(-90 25.07 232.34)">CPU time (ms)</text>
+  <text x="16" y="37.31" class="gbva-title gbva-text">Sorting 64 to 65536 ints</text>
+  <text x="16" y="61.15" class="gbva-subtitle gbva-muted">Release build, 20 CPUs</text>
+  <g class="gbva-legend">
+    <rect class="gbva-legend-box" x="506.54" y="90.77" width="248.15" height="163.01" rx="4"/>
+    <path class="gbva-line gbva-stroke-0" d="M514.54 111.02h18"/>
+    <circle class="gbva-fill-0" cx="523.54" cy="111.02" r="4"/>
+    <text x="538.54" y="116.48" class="gbva-label gbva-text">BM_StdSort</text>
+    <path class="gbva-line gbva-stroke-1" d="M514.54 135.52h18"/>
+    <circle class="gbva-fill-1" cx="523.54" cy="135.52" r="4"/>
+    <text x="538.54" y="140.98" class="gbva-label gbva-text">BM_StdStableSort</text>
+    <path class="gbva-line gbva-stroke-2" d="M514.54 160.02h18"/>
+    <circle class="gbva-fill-2" cx="523.54" cy="160.02" r="4"/>
+    <text x="538.54" y="165.48" class="gbva-label gbva-text">BM_InsertionSort</text>
+    <path class="gbva-line gbva-fit gbva-stroke-0" d="M514.54 184.52h18"/>
+    <text x="538.54" y="189.98" class="gbva-label gbva-text">BM_StdSort fit O(NlgN)</text>
+    <path class="gbva-line gbva-fit gbva-stroke-1" d="M514.54 209.03h18"/>
+    <text x="538.54" y="214.48" class="gbva-label gbva-text">BM_StdStableSort fit O(NlgN)</text>
+    <path class="gbva-line gbva-fit gbva-stroke-2" d="M514.54 233.53h18"/>
+    <text x="538.54" y="238.98" class="gbva-label gbva-text">BM_InsertionSort fit O(N^2)</text>
+  </g>
+</svg>
