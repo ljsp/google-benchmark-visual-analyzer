@@ -75,3 +75,14 @@ Choices not covered by [PLAN.md](PLAN.md), one line of reasoning each.
 - **ImPlot has no log2 scale**: log2 axes use a custom transform with ticks at powers of two from `chart/Ticks`, written in M4 instead of M5 for that reason.
 - **Each chart tab keeps its own request** (Bar, Scaling, Counter), edited by the Query panel; the axes refit when the built chart changes.
 - **Colours are Okabe-Ito**, colour-blind-safe, reordered and lightened for the dark theme.
+
+## M5
+
+- **Text is measured with stb_truetype in CSS pixels per em** (`ScaleForMappingEmToPixels`), with kerning, so the layout matches how browsers size `font-size`; the same font supplies glyph outlines for `--text-as paths`.
+- **SVG colours live in CSS classes, not custom properties**: `fill="var(...)"` attributes are not supported everywhere, and classes let the `auto` theme override every colour in one `prefers-color-scheme: dark` block.
+- **Every class is prefixed `gbva-` and ids carry a hash of the chart**, so several charts inlined in one page neither restyle the page nor share clip-path ids.
+- **Coordinates are printed with two decimals, trailing zeros removed**, and elements are always written in the same order: output is byte-identical between runs and builds (the golden tests pass in Debug and Release).
+- **Linear value axes always include zero**; log axes widen to the enclosing powers; long category labels rotate by 45 degrees when they do not fit their slot.
+- **A series colour role (palette, faster, slower, unchanged)** was added to `ChartSpec` now so the compare chart of M7 needs no format change.
+- **"Open last export" uses `ShellExecuteW`** in `src/platform/Shell.cpp`, the project's only direct Win32 call.
+- **Verified in Chrome (headless) in light and dark mode.** Edge is not installed on the development machine, and headless Firefox hung on the test page, so neither could be checked automatically.

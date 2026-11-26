@@ -1,0 +1,12 @@
+#pragma once
+
+#include "core/Expected.hpp"
+
+#include <filesystem>
+#include <string>
+
+namespace gbva::platform
+{
+// Opens a file with the program the operating system associates with it, e.g. an SVG in the browser.
+Expected<void, std::string> OpenWithDefaultApplication(const std::filesystem::path& file_path);
+}

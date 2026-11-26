@@ -11,11 +11,17 @@ add_executable(gbva_tests
     RunTableTest.cpp
     ChartBuilderTest.cpp
     TicksTest.cpp
+    GoldenSvgTest.cpp
 )
 gbva_set_project_options(gbva_tests)
 target_link_libraries(gbva_tests PRIVATE gbva_core gbva_chart GTest::gtest_main)
 
-# Fixtures are found through this path, never through the working directory.
-target_compile_definitions(gbva_tests PRIVATE GBVA_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures")
+# Fixtures and golden files are found through these paths, never through the working directory.
+# std::getenv reads GBVA_UPDATE_GOLDEN; MSVC would otherwise suggest its non-portable _dupenv_s.
+target_compile_definitions(gbva_tests PRIVATE
+    GBVA_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures"
+    GBVA_GOLDEN_DIR="${PROJECT_SOURCE_DIR}/tests/golden"
+    _CRT_SECURE_NO_WARNINGS
+)
 
 gtest_discover_tests(gbva_tests DISCOVERY_MODE PRE_TEST)

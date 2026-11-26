@@ -172,7 +172,7 @@ void DrawBars(const chart::Series& series, chart::BarSlot slot, bool is_horizont
         positions.push_back(point.x + slot.offset);
         values.push_back(point.y);
     }
-    const ImVec4 color = ToImVec4(chart::SeriesColor(theme, series.color_index));
+    const ImVec4 color = ToImVec4(chart::ResolveSeriesColor(theme, series.color_index, series.color_role));
     ImPlotSpec bar_spec;
     bar_spec.FillColor = color;
     bar_spec.LineColor = color;
@@ -192,8 +192,8 @@ void DrawLine(const chart::Series& series, const chart::Theme& theme)
         xs.push_back(point.x);
         ys.push_back(point.y);
     }
-    const ImVec4 color =
-        ToImVec4(chart::SeriesColor(theme, series.color_index), series.is_dashed ? fit_line_alpha : 1.0F);
+    const ImVec4 color = ToImVec4(chart::ResolveSeriesColor(theme, series.color_index, series.color_role),
+                                  series.is_dashed ? fit_line_alpha : 1.0F);
     ImPlotSpec line_spec;
     line_spec.LineColor = color;
     line_spec.LineWeight = theme.line_width * (series.is_dashed ? fit_line_weight_ratio : 1.0F);

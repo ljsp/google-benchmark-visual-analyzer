@@ -10,6 +10,7 @@ add_executable(gbva
     app/AppState.cpp
     app/ContextPanel.cpp
     app/DockLayout.cpp
+    app/Export.cpp
     app/FilePanel.cpp
     app/LogPanel.cpp
     app/MainMenu.cpp

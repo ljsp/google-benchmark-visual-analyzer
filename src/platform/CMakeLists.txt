@@ -3,6 +3,7 @@ add_library(gbva_platform STATIC
     FileDialog.cpp
     Fonts.cpp
     GlfwSession.cpp
+    Shell.cpp
     Window.cpp
 )
 gbva_set_project_options(gbva_platform)

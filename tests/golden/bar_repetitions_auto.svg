@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="gbva-chart" viewBox="0 0 800 450" width="800" height="450" role="img" aria-labelledby="gbva-2013b258-title gbva-2013b258-desc">
+  <title id="gbva-2013b258-title">CPU time by Benchmark</title>
+  <desc id="gbva-2013b258-desc">CPU time (µs) by Benchmark. Release build, 20 CPUs, mean of 5 repetitions</desc>
+  <style>
+    .gbva-chart text{font-family:Inter, 'Segoe UI', sans-serif}
+    .gbva-title{font-size:22px}
+    .gbva-subtitle{font-size:15px}
+    .gbva-label{font-size:15px}
+    .gbva-tick{font-size:14px}
+    .gbva-grid,.gbva-axis{stroke-width:1;fill:none}
+    .gbva-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+    .gbva-fit{stroke-dasharray:6 4;opacity:0.85}
+    .gbva-error{fill:none;stroke-width:1.25;opacity:0.75}
+    .gbva-legend-box{fill-opacity:0.85;stroke-width:1}
+    .gbva-background{fill:#ffffff}
+    .gbva-text{fill:#1f2328}
+    .gbva-muted{fill:#59636e}
+    .gbva-grid{stroke:#e1e4e8}
+    .gbva-axis{stroke:#6e7781}
+    .gbva-error{stroke:#1f2328}
+    .gbva-legend-box{fill:#ffffff;stroke:#e1e4e8}
+    .gbva-fill-0{fill:#0072b2}
+    .gbva-stroke-0{stroke:#0072b2}
+    .gbva-fill-1{fill:#e69f00}
+    .gbva-stroke-1{stroke:#e69f00}
+    .gbva-fill-2{fill:#009e73}
+    .gbva-stroke-2{stroke:#009e73}
+    .gbva-fill-3{fill:#d55e00}
+    .gbva-stroke-3{stroke:#d55e00}
+    .gbva-fill-4{fill:#56b4e9}
+    .gbva-stroke-4{stroke:#56b4e9}
+    .gbva-fill-5{fill:#cc79a7}
+    .gbva-stroke-5{stroke:#cc79a7}
+    .gbva-fill-6{fill:#999999}
+    .gbva-stroke-6{stroke:#999999}
+    .gbva-fill-7{fill:#b8a400}
+    .gbva-stroke-7{stroke:#b8a400}
+    .gbva-fill-faster{fill:#0072b2}
+    .gbva-stroke-faster{stroke:#0072b2}
+    .gbva-fill-slower{fill:#d55e00}
+    .gbva-stroke-slower{stroke:#d55e00}
+    .gbva-fill-unchanged{fill:#999999}
+    .gbva-stroke-unchanged{stroke:#999999}
+    @media (prefers-color-scheme: dark) {
+      .gbva-background{fill:#1e1f22}
+      .gbva-text{fill:#e6e6e6}
+      .gbva-muted{fill:#a0a4ab}
+      .gbva-grid{stroke:#3a3d42}
+      .gbva-axis{stroke:#8a8f98}
+      .gbva-error{stroke:#e6e6e6}
+      .gbva-legend-box{fill:#1e1f22;stroke:#3a3d42}
+      .gbva-fill-0{fill:#56b4e9}
+      .gbva-stroke-0{stroke:#56b4e9}
+      .gbva-fill-1{fill:#e69f00}
+      .gbva-stroke-1{stroke:#e69f00}
+      .gbva-fill-2{fill:#2ec4a0}
+      .gbva-stroke-2{stroke:#2ec4a0}
+      .gbva-fill-3{fill:#ff7a33}
+      .gbva-stroke-3{stroke:#ff7a33}
+      .gbva-fill-4{fill:#cc79a7}
+      .gbva-stroke-4{stroke:#cc79a7}
+      .gbva-fill-5{fill:#f0e442}
+      .gbva-stroke-5{stroke:#f0e442}
+      .gbva-fill-6{fill:#4d9fe0}
+      .gbva-stroke-6{stroke:#4d9fe0}
+      .gbva-fill-7{fill:#bbbbbb}
+      .gbva-stroke-7{stroke:#bbbbbb}
+      .gbva-fill-faster{fill:#56b4e9}
+      .gbva-stroke-faster{stroke:#56b4e9}
+      .gbva-fill-slower{fill:#ff7a33}
+      .gbva-stroke-slower{stroke:#ff7a33}
+      .gbva-fill-unchanged{fill:#8a8f98}
+      .gbva-stroke-unchanged{stroke:#8a8f98}
+    }
+  </style>
+  <defs>
+    <clipPath id="gbva-2013b258-plot">
+      <rect x="65.68" y="82.77" width="718.32" height="299.14"/>
+    </clipPath>
+  </defs>
+  <path class="gbva-grid" d="M65.68 381.91H784M65.68 232.34H784M65.68 82.77H784"/>
+  <g clip-path="url(#gbva-2013b258-plot)">
+    <g class="gbva-fill-0">
+      <rect x="101.59" y="369.34" width="95.78" height="12.58"/>
+    </g>
+    <path class="gbva-error" d="M149.48 369.86V368.81M145.48 369.86h8M145.48 368.81h8"/>
+    <g class="gbva-fill-1">
+      <rect x="197.37" y="152.38" width="95.78" height="229.53"/>
+    </g>
+    <path class="gbva-error" d="M245.26 174.2V130.56M241.26 174.2h8M241.26 130.56h8"/>
+    <g class="gbva-fill-2">
+      <rect x="652.31" y="369.7" width="95.78" height="12.21"/>
+    </g>
+    <path class="gbva-error" d="M700.2 370.4V369M696.2 370.4h8M696.2 369h8"/>
+  </g>
+  <path class="gbva-axis" d="M65.68 381.91H784M65.68 82.77V381.91M245.26 381.91v5M604.42 381.91v5M65.68 381.91h-5M65.68 232.34h-5M65.68 82.77h-5"/>
+  <text x="245.26" y="404.47" class="gbva-tick gbva-muted" text-anchor="middle">BM_VectorAccumulate</text>
+  <text x="604.42" y="404.47" class="gbva-tick gbva-muted" text-anchor="middle">BM_StringConcat</text>
+  <text x="56.68" y="387" class="gbva-tick gbva-muted" text-anchor="end">0</text>
+  <text x="56.68" y="237.43" class="gbva-tick gbva-muted" text-anchor="end">5</text>
+  <text x="56.68" y="87.86" class="gbva-tick gbva-muted" text-anchor="end">10</text>
+  <text x="424.84" y="430.38" class="gbva-label gbva-text" text-anchor="middle">Benchmark</text>
+  <text x="25.07" y="237.8" class="gbva-label gbva-text" text-anchor="middle" transform="rotate(-90 25.07 232.34)">CPU time (µs)</text>
+  <text x="16" y="37.31" class="gbva-title gbva-text">CPU time by Benchmark</text>
+  <text x="16" y="61.15" class="gbva-subtitle gbva-muted">Release build, 20 CPUs, mean of 5 repetitions</text>
+  <g class="gbva-legend">
+    <rect class="gbva-legend-box" x="620.42" y="90.77" width="155.58" height="89.51" rx="4"/>
+    <rect class="gbva-fill-0" x="628.42" y="106.02" width="18" height="10"/>
+    <text x="652.42" y="116.48" class="gbva-label gbva-text">1024/repeats:5</text>
+    <rect class="gbva-fill-1" x="628.42" y="130.52" width="18" height="10"/>
+    <text x="652.42" y="140.98" class="gbva-label gbva-text">16384/repeats:5</text>
+    <rect class="gbva-fill-2" x="628.42" y="155.02" width="18" height="10"/>
+    <text x="652.42" y="165.48" class="gbva-label gbva-text">64/repeats:5</text>
+  </g>
+</svg>

@@ -1,3 +1,4 @@
+#include "app/Export.hpp"
 #include "app/Panels.hpp"
 
 #include <GLFW/glfw3.h>
@@ -19,6 +20,12 @@ void DrawFileMenu(AppState& state)
     if (ImGui::MenuItem("Close", nullptr, false, has_selection))
         CloseFile(state, *state.selected_file_index);
     ImGui::Separator();
+    const bool shows_chart = has_selection && ChartViewFor(state, state.active_view) != nullptr;
+    if (ImGui::MenuItem("Export view...", "Ctrl+E", false, shows_chart))
+        state.is_export_requested = true;
+    if (ImGui::MenuItem("Open last export", nullptr, false, state.export_settings.last_export_path.has_value()))
+        OpenLastExport(state);
+    ImGui::Separator();
     if (ImGui::MenuItem("Exit"))
         state.is_quit_requested = true;
     ImGui::EndMenu();
@@ -29,6 +36,8 @@ void DrawMainMenu(AppState& state)
 {
     if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_O, ImGuiInputFlags_RouteGlobal))
         state.is_open_dialog_requested = true;
+    if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_E, ImGuiInputFlags_RouteGlobal))
+        state.is_export_requested = true;
 
     if (!ImGui::BeginMainMenuBar())
         return;

@@ -28,6 +28,14 @@ constexpr Choices<chart::LegendPosition, 4> legend_choices = {{{"Top right", cha
                                                                {"Hidden", chart::LegendPosition::None}}};
 constexpr Choices<chart::CounterStyle, 2> counter_style_choices = {
     {{"Lines", chart::CounterStyle::Lines}, {"Bars", chart::CounterStyle::Bars}}};
+constexpr Choices<chart::ThemeKind, 4> theme_choices = {{{"Auto (follows the page)", chart::ThemeKind::Auto},
+                                                         {"Publication", chart::ThemeKind::Publication},
+                                                         {"Light", chart::ThemeKind::Light},
+                                                         {"Dark", chart::ThemeKind::Dark}}};
+constexpr Choices<chart::TextMode, 2> text_mode_choices = {
+    {{"Text elements", chart::TextMode::Text}, {"Glyph outlines", chart::TextMode::Paths}}};
+constexpr int smallest_image_side = 100;
+constexpr int largest_image_side = 8000;
 
 template<class Value, std::size_t ChoiceCount>
 void DrawChoiceCombo(const char* label, Value& value, const Choices<Value, ChoiceCount>& choices)
@@ -167,6 +175,18 @@ void DrawTitleOptions(chart::ChartOptions& options)
     ImGui::InputText("X axis", &options.x_axis_title);
     ImGui::InputText("Y axis", &options.y_axis_title);
 }
+
+void DrawExportOptions(ExportSettings& settings)
+{
+    ImGui::SeparatorText("Export (File > Export view)");
+    ImGui::InputInt("Width", &settings.width);
+    ImGui::InputInt("Height", &settings.height);
+    settings.width = std::clamp(settings.width, smallest_image_side, largest_image_side);
+    settings.height = std::clamp(settings.height, smallest_image_side, largest_image_side);
+    DrawChoiceCombo("Theme", settings.theme, theme_choices);
+    ImGui::Checkbox("Transparent background", &settings.is_transparent);
+    DrawChoiceCombo("Text", settings.text_mode, text_mode_choices);
+}
 }
 
 void DrawQueryPanel(AppState& state)
@@ -184,6 +204,7 @@ void DrawQueryPanel(AppState& state)
             DrawQuerySection(file->data, chart_view->request.query);
             DrawChartOptions(file->data, chart_view->request);
             DrawTitleOptions(chart_view->request.options);
+            DrawExportOptions(state.export_settings);
         }
     }
     ImGui::End();

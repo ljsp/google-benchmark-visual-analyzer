@@ -1,5 +1,7 @@
 #pragma once
 
+#include "chart/ChartSpec.hpp"
+
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -55,6 +57,7 @@ const Theme& GetTheme(ThemeKind kind);
 const Theme& DarkVariant(const Theme& theme);
 
 Color SeriesColor(const Theme& theme, int color_index);
+Color ResolveSeriesColor(const Theme& theme, int color_index, ColorRole color_role);
 std::string ToHex(Color color);
 
 std::optional<ThemeKind> ParseThemeKind(std::string_view theme_key);

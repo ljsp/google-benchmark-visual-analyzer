@@ -176,6 +176,22 @@ Color SeriesColor(const Theme& theme, int color_index)
     return theme.series_colors[static_cast<std::size_t>(wrapped_index)];
 }
 
+Color ResolveSeriesColor(const Theme& theme, int color_index, ColorRole color_role)
+{
+    switch (color_role)
+    {
+        case ColorRole::Palette:
+            return SeriesColor(theme, color_index);
+        case ColorRole::Faster:
+            return theme.faster;
+        case ColorRole::Slower:
+            return theme.slower;
+        case ColorRole::Unchanged:
+            return theme.unchanged;
+    }
+    return SeriesColor(theme, color_index);
+}
+
 std::string ToHex(Color color)
 {
     return std::format("#{:02x}{:02x}{:02x}", color.red, color.green, color.blue);

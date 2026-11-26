@@ -1,5 +1,6 @@
 #include "app/Application.hpp"
 
+#include "app/Export.hpp"
 #include "app/Panels.hpp"
 #include "platform/FileDialog.hpp"
 #include "platform/Window.hpp"
@@ -73,6 +74,8 @@ void RunMainLoop(platform::Window& window, AppState& state)
 
         if (state.is_open_dialog_requested)
             ShowOpenFileDialog(state);
+        if (state.is_export_requested)
+            ExportActiveChart(state);
     }
 }
 }

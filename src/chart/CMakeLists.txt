@@ -5,8 +5,14 @@ add_library(gbva_chart STATIC
     Builders.cpp
     ChartSpec.cpp
     ScalingChartBuilder.cpp
+    Layout.cpp
+    SvgWriter.cpp
+    TextMetrics.cpp
     Theme.cpp
     Ticks.cpp
 )
 gbva_set_project_options(gbva_chart)
-target_link_libraries(gbva_chart PUBLIC gbva_core)
+target_link_libraries(gbva_chart
+    PUBLIC gbva_core
+    PRIVATE gbva_assets stb
+)

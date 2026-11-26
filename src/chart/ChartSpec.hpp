@@ -43,6 +43,15 @@ enum class SeriesKind
     LineWithMarkers
 };
 
+// Palette colours tell series apart; the other roles carry a meaning (compare charts).
+enum class ColorRole
+{
+    Palette,
+    Faster,
+    Slower,
+    Unchanged
+};
+
 struct Series
 {
     std::string name;
@@ -50,6 +59,7 @@ struct Series
     std::vector<Point> points;
     int color_index = 0;
     bool is_dashed = false; // fitted complexity curves
+    ColorRole color_role = ColorRole::Palette;
 
     bool operator==(const Series&) const = default;
 };

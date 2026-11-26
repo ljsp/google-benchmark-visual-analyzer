@@ -1,6 +1,7 @@
 #pragma once
 
 #include "chart/Builders.hpp"
+#include "chart/SvgWriter.hpp"
 #include "core/Model.hpp"
 #include "core/RunTable.hpp"
 #include "views/TableView.hpp"
@@ -54,14 +55,27 @@ struct ChartViewState
 
 std::array<ChartViewState, chart_view_count> MakeDefaultChartViews();
 
+// How "Export view" writes the current chart; the GUI theme does not apply to exported files.
+struct ExportSettings
+{
+    int width = constants::default_image_width;
+    int height = constants::default_image_height;
+    chart::ThemeKind theme = chart::ThemeKind::Auto;
+    bool is_transparent = true;
+    chart::TextMode text_mode = chart::TextMode::Text;
+    std::optional<std::filesystem::path> last_export_path;
+};
+
 struct AppState
 {
     std::vector<LoadedFile> files;
     std::optional<std::size_t> selected_file_index;
     ViewTab active_view = ViewTab::Table;
     std::array<ChartViewState, chart_view_count> chart_views = MakeDefaultChartViews();
+    ExportSettings export_settings;
     std::vector<LogEntry> log;
     bool is_open_dialog_requested = false;
+    bool is_export_requested = false;
     bool is_about_requested = false;
     bool is_quit_requested = false;
 };
