@@ -1,9 +1,11 @@
 #pragma once
 
+#include "chart/Builders.hpp"
 #include "core/Model.hpp"
 #include "core/RunTable.hpp"
 #include "views/TableView.hpp"
 
+#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <optional>
@@ -33,10 +35,31 @@ struct LoadedFile
     std::filesystem::file_time_type last_write_time;
 };
 
+enum class ViewTab
+{
+    Table,
+    Bar,
+    Scaling,
+    Counter
+};
+
+constexpr std::size_t chart_view_count = 3;
+
+// One per chart tab: what the query panel edits, and the last chart drawn, to refit the axes when it changes.
+struct ChartViewState
+{
+    chart::ChartRequest request;
+    std::optional<chart::ChartSpec> displayed_spec;
+};
+
+std::array<ChartViewState, chart_view_count> MakeDefaultChartViews();
+
 struct AppState
 {
     std::vector<LoadedFile> files;
     std::optional<std::size_t> selected_file_index;
+    ViewTab active_view = ViewTab::Table;
+    std::array<ChartViewState, chart_view_count> chart_views = MakeDefaultChartViews();
     std::vector<LogEntry> log;
     bool is_open_dialog_requested = false;
     bool is_about_requested = false;
@@ -51,4 +74,8 @@ void CloseFile(AppState& state, std::size_t file_index);
 
 LoadedFile* SelectedFile(AppState& state);
 std::string DisplayName(const LoadedFile& file);
+
+// The chart state of a chart tab, or null for the table.
+ChartViewState* ChartViewFor(AppState& state, ViewTab tab);
+std::optional<chart::ChartKind> ChartKindFor(ViewTab tab);
 }

@@ -25,6 +25,7 @@ void BuildDefaultDockLayout(ImGuiID dockspace_id);
 void DrawMainMenu(AppState& state);
 void DrawAboutPopup(AppState& state);
 void DrawFilePanel(AppState& state);
+void DrawQueryPanel(AppState& state);
 void DrawContextPanel(AppState& state);
 void DrawLogPanel(AppState& state);
 void DrawViewPanel(AppState& state);

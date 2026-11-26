@@ -33,6 +33,42 @@ LoadedFile MakeLoadedFile(BenchmarkFile benchmark_file)
 }
 }
 
+std::array<ChartViewState, chart_view_count> MakeDefaultChartViews()
+{
+    std::array<ChartViewState, chart_view_count> chart_views;
+    chart_views[0].request.kind = chart::ChartKind::Bar;
+    chart_views[1].request.kind = chart::ChartKind::Scaling;
+    chart_views[2].request.kind = chart::ChartKind::Counter;
+    chart_views[2].request.query.metric = ParseMetric("bytes_per_second");
+    return chart_views;
+}
+
+ChartViewState* ChartViewFor(AppState& state, ViewTab tab)
+{
+    const std::optional<chart::ChartKind> chart_kind = ChartKindFor(tab);
+    if (!chart_kind)
+        return nullptr;
+    const auto chart_view =
+        std::ranges::find(state.chart_views, *chart_kind, [](const ChartViewState& view) { return view.request.kind; });
+    return chart_view == state.chart_views.end() ? nullptr : &*chart_view;
+}
+
+std::optional<chart::ChartKind> ChartKindFor(ViewTab tab)
+{
+    switch (tab)
+    {
+        case ViewTab::Table:
+            return std::nullopt;
+        case ViewTab::Bar:
+            return chart::ChartKind::Bar;
+        case ViewTab::Scaling:
+            return chart::ChartKind::Scaling;
+        case ViewTab::Counter:
+            return chart::ChartKind::Counter;
+    }
+    return std::nullopt;
+}
+
 void Log(AppState& state, LogLevel level, std::string message)
 {
     state.log.push_back({level, std::move(message)});

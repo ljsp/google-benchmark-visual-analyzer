@@ -62,3 +62,16 @@ Choices not covered by [PLAN.md](PLAN.md), one line of reasoning each.
 - **`GlfwSession` is reference counted**, so the GUI window and the offscreen PNG renderer (M6) can both use GLFW.
 - **CLI11 parses the command line from M3 on** (positional files open in the GUI); `ensure_utf8` gives UTF-8 arguments on Windows, and `CLI11_PARSE` catches CLI11's parse exceptions, a third exception boundary.
 - **Native file dialogs run between frames**, since they block.
+
+## M4
+
+- **`ChartSpec` keeps x as the category or independent axis and y as the value axis**; `horizontal_bars` only swaps how they are drawn, so builders never special-case orientation.
+- **Values are divided into their display unit by the builder** (µs, GiB/s, M items/s), chosen from the largest selected value; axes carry the unit, and both renderers print plain numbers.
+- **Grouped bars share one layout function** (`ComputeBarSlot`), used by the ImPlot renderer and later the SVG writer.
+- **Series are keyed by the run name without the plotted argument**, so runs that differ only in that argument form one line or one bar group; categories of argument-grouped bars sort numerically.
+- **BigO fit curves are evaluated from Google Benchmark's own coefficient** with its log base 2 (`lgN`, `NlgN`), drawn dashed in the series colour; a `f(N)` lambda cannot be evaluated and gets no curve.
+- **Error bars come from the `stddev` aggregate** of the same instance when the mean or median is shown.
+- **A single series hides the legend**; the subtitle is generated from the context ("Release build, 20 CPUs, mean of 5 repetitions").
+- **ImPlot has no log2 scale**: log2 axes use a custom transform with ticks at powers of two from `chart/Ticks`, written in M4 instead of M5 for that reason.
+- **Each chart tab keeps its own request** (Bar, Scaling, Counter), edited by the Query panel; the axes refit when the built chart changes.
+- **Colours are Okabe-Ito**, colour-blind-safe, reordered and lightened for the dark theme.

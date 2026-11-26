@@ -1,7 +1,49 @@
 #include "app/Panels.hpp"
 
+#include "chart/Theme.hpp"
+#include "views/ChartView.hpp"
+
+#include <array>
+#include <utility>
+
 namespace gbva::app
 {
+namespace
+{
+constexpr std::array<std::pair<const char*, ViewTab>, 4> view_tabs = {
+    {{"Table", ViewTab::Table}, {"Bar", ViewTab::Bar}, {"Scaling", ViewTab::Scaling}, {"Counter", ViewTab::Counter}}};
+
+void DrawChartTab(const LoadedFile& file, ChartViewState& chart_view)
+{
+    const Expected<chart::ChartSpec, std::string> spec = chart::BuildChart(file.data, chart_view.request);
+    if (!spec)
+    {
+        ImGui::TextColored(colors::warning_text, "%s", spec.error().c_str());
+        ImGui::TextDisabled("Change the query in the Query panel.");
+        chart_view.displayed_spec.reset();
+        return;
+    }
+    const bool has_changed = !chart_view.displayed_spec || *chart_view.displayed_spec != *spec;
+    views::DrawChart(*spec, chart::GetTheme(chart::ThemeKind::Dark), ImVec2(-1.0F, -1.0F), has_changed);
+    if (has_changed)
+        chart_view.displayed_spec = *spec;
+}
+
+void DrawTab(AppState& state, LoadedFile& file, ViewTab tab)
+{
+    state.active_view = tab;
+    ChartViewState* chart_view = ChartViewFor(state, tab);
+    if (chart_view == nullptr)
+    {
+        ImGui::PushID(DisplayName(file).c_str());
+        views::DrawTableView(file.table, file.table_state);
+        ImGui::PopID();
+        return;
+    }
+    DrawChartTab(file, *chart_view);
+}
+}
+
 void DrawViewPanel(AppState& state)
 {
     if (ImGui::Begin(window_names::views))
@@ -13,12 +55,13 @@ void DrawViewPanel(AppState& state)
         }
         else if (ImGui::BeginTabBar("view_tabs"))
         {
-            if (ImGui::BeginTabItem("Table"))
+            for (const auto& [tab_name, tab] : view_tabs)
             {
-                ImGui::PushID(DisplayName(*file).c_str());
-                views::DrawTableView(file->table, file->table_state);
-                ImGui::PopID();
-                ImGui::EndTabItem();
+                if (ImGui::BeginTabItem(tab_name))
+                {
+                    DrawTab(state, *file, tab);
+                    ImGui::EndTabItem();
+                }
             }
             ImGui::EndTabBar();
         }

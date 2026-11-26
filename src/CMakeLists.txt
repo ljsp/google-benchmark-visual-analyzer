@@ -1,5 +1,6 @@
 add_subdirectory(assets)
 add_subdirectory(core)
+add_subdirectory(chart)
 add_subdirectory(views)
 add_subdirectory(platform)
 
@@ -12,7 +13,8 @@ add_executable(gbva
     app/FilePanel.cpp
     app/LogPanel.cpp
     app/MainMenu.cpp
+    app/QueryPanel.cpp
     app/ViewPanel.cpp
 )
 gbva_set_project_options(gbva)
-target_link_libraries(gbva PRIVATE gbva_core gbva_views gbva_platform CLI11::CLI11)
+target_link_libraries(gbva PRIVATE gbva_core gbva_chart gbva_views gbva_platform CLI11::CLI11)

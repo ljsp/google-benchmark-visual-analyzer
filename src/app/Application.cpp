@@ -29,6 +29,7 @@ void DrawFrame(AppState& state)
 
     DrawFilePanel(state);
     DrawViewPanel(state);
+    DrawQueryPanel(state);
     DrawContextPanel(state);
     DrawLogPanel(state);
     DrawAboutPopup(state);
@@ -55,10 +56,10 @@ void RunMainLoop(platform::Window& window, AppState& state)
 {
     while (!window.ShouldClose() && !state.is_quit_requested)
     {
-        window.PollEvents();
+        platform::Window::PollEvents();
         if (window.IsMinimized())
         {
-            window.WaitBriefly();
+            platform::Window::WaitBriefly();
             continue;
         }
         for (const std::filesystem::path& dropped_path : window.TakeDroppedPaths())
@@ -66,7 +67,7 @@ void RunMainLoop(platform::Window& window, AppState& state)
             OpenFile(state, dropped_path);
         }
 
-        window.BeginFrame();
+        platform::Window::BeginFrame();
         DrawFrame(state);
         window.EndFrame(clear_color);
 

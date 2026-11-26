@@ -1,0 +1,92 @@
+#pragma once
+
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace gbva::chart
+{
+enum class AxisScale
+{
+    Linear,
+    Log2,
+    Log10
+};
+
+struct Axis
+{
+    std::string title;
+    std::string unit; // already applied to the values: "µs", "GiB/s", "M"
+    AxisScale scale = AxisScale::Linear;
+    std::vector<std::string> categories; // non-empty means a categorical axis (bar charts)
+    std::optional<double> minimum;
+    std::optional<double> maximum;
+
+    bool operator==(const Axis&) const = default;
+};
+
+struct Point
+{
+    double x = 0.0; // category index on a categorical axis
+    double y = 0.0;
+    std::optional<double> error_low;  // distance below y
+    std::optional<double> error_high; // distance above y
+
+    bool operator==(const Point&) const = default;
+};
+
+enum class SeriesKind
+{
+    Bars,
+    Line,
+    LineWithMarkers
+};
+
+struct Series
+{
+    std::string name;
+    SeriesKind kind = SeriesKind::Line;
+    std::vector<Point> points;
+    int color_index = 0;
+    bool is_dashed = false; // fitted complexity curves
+
+    bool operator==(const Series&) const = default;
+};
+
+enum class LegendPosition
+{
+    None,
+    TopRight,
+    Right,
+    Bottom
+};
+
+// The contract between the builders and both renderers: x is always the category or independent axis and
+// y the value axis; horizontal_bars only swaps how they are drawn.
+struct ChartSpec
+{
+    std::string title;
+    std::string subtitle; // e.g. "Release build, 16 CPUs, median of 10 repetitions"
+    Axis x_axis;
+    Axis y_axis;
+    std::vector<Series> series;
+    bool horizontal_bars = false;
+    LegendPosition legend_position = LegendPosition::TopRight;
+
+    bool operator==(const ChartSpec&) const = default;
+};
+
+// Position of one bar inside its category, in category units, shared by both renderers.
+struct BarSlot
+{
+    double offset = 0.0;
+    double width = 0.0;
+};
+
+BarSlot ComputeBarSlot(std::size_t bar_series_index, std::size_t bar_series_count);
+std::size_t CountBarSeries(const ChartSpec& spec);
+
+// "CPU time (µs)", or the title alone when there is no unit.
+std::string AxisLabel(const Axis& axis);
+}

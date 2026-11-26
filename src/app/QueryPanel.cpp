@@ -1,0 +1,191 @@
+#include "app/Panels.hpp"
+
+#include <imgui_stdlib.h>
+
+#include <algorithm>
+#include <array>
+#include <format>
+#include <utility>
+
+namespace gbva::app
+{
+namespace
+{
+template<class Value, std::size_t ChoiceCount>
+using Choices = std::array<std::pair<const char*, Value>, ChoiceCount>;
+
+constexpr Choices<AggregateChoice, 3> aggregate_choices = {{{"Mean", AggregateChoice::Mean},
+                                                            {"Median", AggregateChoice::Median},
+                                                            {"Every repetition", AggregateChoice::Repetitions}}};
+constexpr Choices<chart::BarGrouping, 3> bar_grouping_choices = {{{"Family", chart::BarGrouping::Family},
+                                                                  {"Argument", chart::BarGrouping::Argument},
+                                                                  {"Each run", chart::BarGrouping::None}}};
+constexpr Choices<chart::AxisScale, 3> axis_scale_choices = {
+    {{"Linear", chart::AxisScale::Linear}, {"Log 2", chart::AxisScale::Log2}, {"Log 10", chart::AxisScale::Log10}}};
+constexpr Choices<chart::LegendPosition, 4> legend_choices = {{{"Top right", chart::LegendPosition::TopRight},
+                                                               {"Right", chart::LegendPosition::Right},
+                                                               {"Bottom", chart::LegendPosition::Bottom},
+                                                               {"Hidden", chart::LegendPosition::None}}};
+constexpr Choices<chart::CounterStyle, 2> counter_style_choices = {
+    {{"Lines", chart::CounterStyle::Lines}, {"Bars", chart::CounterStyle::Bars}}};
+
+template<class Value, std::size_t ChoiceCount>
+void DrawChoiceCombo(const char* label, Value& value, const Choices<Value, ChoiceCount>& choices)
+{
+    const auto current_choice = std::ranges::find(choices, value, &std::pair<const char*, Value>::second);
+    const char* preview = current_choice == choices.end() ? "" : current_choice->first;
+    if (!ImGui::BeginCombo(label, preview))
+        return;
+    for (const auto& [choice_name, choice] : choices)
+    {
+        if (ImGui::Selectable(choice_name, choice == value))
+            value = choice;
+    }
+    ImGui::EndCombo();
+}
+
+std::vector<Metric> ListAvailableMetrics(const BenchmarkFile& file)
+{
+    std::vector<Metric> metrics = {ParseMetric("cpu_time"), ParseMetric("real_time")};
+    if (std::ranges::any_of(file.runs, [](const BenchmarkRun& run) { return run.bytes_per_second.has_value(); }))
+        metrics.push_back(ParseMetric("bytes_per_second"));
+    if (std::ranges::any_of(file.runs, [](const BenchmarkRun& run) { return run.items_per_second.has_value(); }))
+        metrics.push_back(ParseMetric("items_per_second"));
+    for (const std::string& counter_name : ListCounterNames(file))
+    {
+        metrics.push_back({MetricKind::Counter, counter_name});
+    }
+    return metrics;
+}
+
+void DrawMetricCombo(const BenchmarkFile& file, Metric& metric)
+{
+    if (!ImGui::BeginCombo("Metric", DescribeMetric(metric).c_str()))
+        return;
+    for (const Metric& available_metric : ListAvailableMetrics(file))
+    {
+        const bool is_selected = MetricKey(available_metric) == MetricKey(metric);
+        if (ImGui::Selectable(DescribeMetric(available_metric).c_str(), is_selected))
+            metric = available_metric;
+    }
+    ImGui::EndCombo();
+}
+
+void DrawFamilyChecklist(const BenchmarkFile& file, Query& query)
+{
+    if (!ImGui::CollapsingHeader("Families", ImGuiTreeNodeFlags_DefaultOpen))
+        return;
+    const std::vector<std::string> families = ListFamilies(file);
+    if (ImGui::SmallButton("All"))
+        query.hidden_families.clear();
+    ImGui::SameLine();
+    if (ImGui::SmallButton("None"))
+        query.hidden_families = {families.begin(), families.end()};
+    for (const std::string& family : families)
+    {
+        bool is_shown = !query.hidden_families.contains(family);
+        if (!ImGui::Checkbox(family.c_str(), &is_shown))
+            continue;
+        if (is_shown)
+        {
+            query.hidden_families.erase(family);
+        }
+        else
+        {
+            query.hidden_families.insert(family);
+        }
+    }
+}
+
+std::string DescribeArgumentChoice(const BenchmarkFile& file, std::size_t argument_index)
+{
+    for (const BenchmarkRun& run : file.runs)
+    {
+        if (argument_index < run.arguments.size() && !run.arguments[argument_index].name.empty())
+            return std::format("Argument {} ({})", argument_index, run.arguments[argument_index].name);
+    }
+    return std::format("Argument {}", argument_index);
+}
+
+void DrawArgumentCombo(const char* label, const BenchmarkFile& file, std::size_t& argument_index)
+{
+    if (!ImGui::BeginCombo(label, DescribeArgumentChoice(file, argument_index).c_str()))
+        return;
+    const std::size_t argument_count = std::max<std::size_t>(CountArguments(file), 1);
+    for (std::size_t i = 0; i < argument_count; ++i)
+    {
+        if (ImGui::Selectable(DescribeArgumentChoice(file, i).c_str(), i == argument_index))
+            argument_index = i;
+    }
+    ImGui::EndCombo();
+}
+
+void DrawQuerySection(const BenchmarkFile& file, Query& query)
+{
+    ImGui::InputTextWithHint("Filter", "regular expression, e.g. ^BM_Sort", &query.name_filter);
+    DrawMetricCombo(file, query.metric);
+    DrawChoiceCombo("Repetitions", query.aggregate_choice, aggregate_choices);
+    DrawFamilyChecklist(file, query);
+}
+
+bool UsesBars(const chart::ChartRequest& request)
+{
+    return request.kind == chart::ChartKind::Bar ||
+           (request.kind == chart::ChartKind::Counter && request.options.counter_style == chart::CounterStyle::Bars);
+}
+
+void DrawChartOptions(const BenchmarkFile& file, chart::ChartRequest& request)
+{
+    chart::ChartOptions& options = request.options;
+    ImGui::SeparatorText("Chart");
+    if (request.kind == chart::ChartKind::Counter)
+        DrawChoiceCombo("Style", options.counter_style, counter_style_choices);
+    if (UsesBars(request))
+    {
+        DrawChoiceCombo("Group by", options.bar_grouping, bar_grouping_choices);
+        if (options.bar_grouping == chart::BarGrouping::Argument)
+            DrawArgumentCombo("Grouping argument", file, options.argument_index);
+        ImGui::Checkbox("Horizontal bars", &options.horizontal_bars);
+    }
+    else
+    {
+        DrawArgumentCombo("X axis", file, options.argument_index);
+        DrawChoiceCombo("X scale", options.x_scale, axis_scale_choices);
+        if (request.kind == chart::ChartKind::Scaling)
+            ImGui::Checkbox("Complexity fit (BigO)", &options.show_big_o);
+    }
+    DrawChoiceCombo("Y scale", options.y_scale, axis_scale_choices);
+    ImGui::Checkbox("Error bars (stddev)", &options.show_error_bars);
+    DrawChoiceCombo("Legend", options.legend_position, legend_choices);
+}
+
+void DrawTitleOptions(chart::ChartOptions& options)
+{
+    ImGui::SeparatorText("Titles (empty: automatic)");
+    ImGui::InputText("Title", &options.title);
+    ImGui::InputText("Subtitle", &options.subtitle);
+    ImGui::InputText("X axis", &options.x_axis_title);
+    ImGui::InputText("Y axis", &options.y_axis_title);
+}
+}
+
+void DrawQueryPanel(AppState& state)
+{
+    if (ImGui::Begin(window_names::query))
+    {
+        const LoadedFile* file = SelectedFile(state);
+        ChartViewState* chart_view = ChartViewFor(state, state.active_view);
+        if (file == nullptr || chart_view == nullptr)
+        {
+            ImGui::TextDisabled("Open a file and select a chart tab to edit its query.");
+        }
+        else
+        {
+            DrawQuerySection(file->data, chart_view->request.query);
+            DrawChartOptions(file->data, chart_view->request);
+            DrawTitleOptions(chart_view->request.options);
+        }
+    }
+    ImGui::End();
+}
+}
