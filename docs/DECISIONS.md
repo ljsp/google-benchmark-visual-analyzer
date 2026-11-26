@@ -84,6 +84,21 @@ Choices not covered by [PLAN.md](PLAN.md), one line of reasoning each.
 - **Coordinates are printed with two decimals, trailing zeros removed**, and elements are always written in the same order: output is byte-identical between runs and builds (the golden tests pass in Debug and Release).
 - **Linear value axes always include zero**; log axes widen to the enclosing powers; long category labels rotate by 45 degrees when they do not fit their slot.
 - **A series colour role (palette, faster, slower, unchanged)** was added to `ChartSpec` now so the compare chart of M7 needs no format change.
-- **"Open last export" uses `ShellExecuteW`** in `src/platform/Shell.cpp`, the project's only direct Win32 call.
-- **Verified in Chrome (headless) in light and dark mode.**
-  The GUI's native save dialog showed stray `/` characters in its file name field during automated runs driven by synthetic input (SendKeys and mouse_event on a French keyboard layout); the cause was not established, so the GUI export dialog needs a manual check. Edge is not installed on the development machine, and headless Firefox hung on the test page, so neither could be checked automatically.
+- **"Open last export" uses `ShellExecuteW`** in `src/platform/Shell.cpp`; Win32 calls stay in `src/platform/`.
+- **Verified in Chrome (headless) in light and dark mode.** Edge is not installed on the development machine, and headless Firefox hung on the test page, so neither could be checked automatically.
+- **The GUI's native save dialog needs a manual check**: during automated runs driven by synthetic input (SendKeys and mouse_event on a French keyboard layout) its file name field filled with stray `/` characters; the cause was not established.
+
+## M6
+
+- **One `ChartEntry` structure for the command line and the batch config**: `gbva render` flags and each JSON entry fill the same optional fields, and `MakeRenderJob` validates both the same way; batch `defaults` merge under each entry.
+- **Unknown or mistyped config keys are errors** naming the chart (`charts[2]: unknown key "colour"`), so a typo never silently falls back to a default.
+- **Paths in a batch config are relative to the config file**, not to the working directory.
+- **The config is read and written with `nlohmann::ordered_json`**, so "Save view to config" keeps the user's key order; it writes the view's input relative to the config and an `out` of `images/<file>-<view>.svg` to edit.
+- **PNG rendering uses its own Dear ImGui and ImPlot contexts** on the current OpenGL context (the GUI's) or on a hidden GLFW window (command line), so exporting never disturbs the GUI; the framebuffer is `size × scale` pixels and the PNG has exactly that size.
+- **Framebuffer functions are loaded with `glfwGetProcAddress`** in `src/platform/OffscreenTarget.cpp`, because ImGui's bundled loader has no framebuffer objects and opengl32.dll exports only OpenGL 1.1; still no glad.
+- **Transparent PNGs are un-premultiplied** before encoding, since OpenGL blending into a transparent target premultiplies colours.
+- **The `auto` theme renders PNGs with the publication theme**: an image file cannot follow the page's colour scheme.
+- **PNGs are encoded in memory (`stbi_write_png_to_func`) and written with `std::ofstream`**, so non-ASCII paths work without stb's own Windows path handling.
+- **The PNG test skips, rather than fails, when no OpenGL 3.3 context exists**, as on CI runners without a GPU.
+- **`gbva.exe` sets the console output code page to UTF-8** (`src/platform/Shell.cpp`) so messages with µs or non-ASCII paths print correctly.
+- **`site-charts.json` at the repository root** renders the README images from the fixtures into `docs/screenshots/`.
