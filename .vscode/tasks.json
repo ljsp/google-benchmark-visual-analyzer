@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // CMake Tools runs this inside the Visual Studio developer environment of the active preset.
+      "label": "build",
+      "type": "cmake",
+      "command": "build",
+      "preset": "${command:cmake.activeBuildPresetName}",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "run tests",
+      "type": "shell",
+      "command": "ctest --preset msvc-debug --output-on-failure",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "build release",
+      "type": "cmake",
+      "command": "build",
+      "preset": "msvc-release",
+      "group": "build",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      // The batch command arrives in milestone M6.
+      "label": "render website images",
+      "type": "process",
+      "command": "${workspaceFolder}/build/msvc-release/bin/gbva.exe",
+      "args": ["batch", "site-charts.json"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": "build release",
+      "problemMatcher": []
+    }
+  ]
+}

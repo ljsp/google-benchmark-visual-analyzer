@@ -1,0 +1,14 @@
+# Build trees (one per preset) and CMake user files
+build/
+out/
+CMakeUserPresets.json
+Testing/
+
+# Tooling caches
+.cache/
+compile_commands.json
+.vs/
+*.user
+
+# Written by Dear ImGui next to the working directory at runtime
+imgui.ini

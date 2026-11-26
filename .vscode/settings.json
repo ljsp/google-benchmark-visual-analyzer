@@ -1,0 +1,27 @@
+{
+  // CMake Tools drives everything from CMakePresets.json.
+  "cmake.useCMakePresets": "always",
+  "cmake.configureOnOpen": true,
+  // Copies the active preset's compile_commands.json to the root, where clangd finds it.
+  "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+
+  // clangd provides code intelligence and clang-tidy; cpptools is kept for the debugger only.
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.arguments": [
+    "--clang-tidy",
+    "--header-insertion=never",
+    "--background-index"
+  ],
+
+  "[cpp]": {
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+    "editor.formatOnSave": true
+  },
+  "editor.rulers": [120],
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.eol": "\n",
+  "files.associations": {
+    "*.hpp": "cpp"
+  }
+}

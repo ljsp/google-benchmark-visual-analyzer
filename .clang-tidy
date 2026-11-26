@@ -1,0 +1,51 @@
+# Enforces the Code style section of CLAUDE.md. Third-party headers are excluded by HeaderFilterRegex.
+Checks: >
+  -*,
+  bugprone-*,
+  modernize-*,
+  performance-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -modernize-use-trailing-return-type,
+  -modernize-use-nodiscard,
+  -modernize-use-designated-initializers,
+  -readability-identifier-length,
+  -readability-uppercase-literal-suffix,
+  -readability-function-cognitive-complexity,
+  -readability-math-missing-parentheses,
+  -readability-redundant-access-specifiers
+
+WarningsAsErrors: ''
+HeaderFilterRegex: '(^|.*[/\\])(src|tests)[/\\].*'
+FormatStyle: file
+
+CheckOptions:
+  # Naming: PascalCase for types and functions, snake_case for variables and constants.
+  - { key: readability-identifier-naming.NamespaceCase,          value: lower_case }
+  - { key: readability-identifier-naming.ClassCase,              value: CamelCase }
+  - { key: readability-identifier-naming.StructCase,             value: CamelCase }
+  - { key: readability-identifier-naming.UnionCase,              value: CamelCase }
+  - { key: readability-identifier-naming.EnumCase,               value: CamelCase }
+  - { key: readability-identifier-naming.EnumConstantCase,       value: CamelCase }
+  - { key: readability-identifier-naming.TypeAliasCase,          value: CamelCase }
+  - { key: readability-identifier-naming.TypedefCase,            value: CamelCase }
+  - { key: readability-identifier-naming.TemplateParameterCase,  value: CamelCase }
+  - { key: readability-identifier-naming.ConceptCase,            value: CamelCase }
+  - { key: readability-identifier-naming.FunctionCase,           value: CamelCase }
+  - { key: readability-identifier-naming.MethodCase,             value: CamelCase }
+  - { key: readability-identifier-naming.VariableCase,           value: lower_case }
+  - { key: readability-identifier-naming.ParameterCase,          value: lower_case }
+  - { key: readability-identifier-naming.MemberCase,             value: lower_case }
+  - { key: readability-identifier-naming.ConstantCase,           value: lower_case }
+  - { key: readability-identifier-naming.ConstexprVariableCase,  value: lower_case }
+  - { key: readability-identifier-naming.GlobalConstantCase,     value: lower_case }
+  - { key: readability-identifier-naming.MacroDefinitionCase,    value: UPPER_CASE }
+  # Functions over 50 lines are a signal to split them.
+  - { key: readability-function-size.LineThreshold,              value: 50 }
+  # Only a single-statement if may leave out its braces, with the body on the next line.
+  - { key: readability-braces-around-statements.ShortStatementLines, value: 2 }
+  # No magic numbers: only 0, 1 and 2 pass without a named constant.
+  - { key: readability-magic-numbers.IgnoredIntegerValues,       value: '1;2' }
+  - { key: readability-magic-numbers.IgnoredFloatingPointValues, value: '0.5;1.0;2.0' }
+  - { key: readability-magic-numbers.IgnorePowersOf2IntegerValues, value: false }
+  - { key: readability-implicit-bool-conversion.AllowPointerConditions, value: true }

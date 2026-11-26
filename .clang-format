@@ -1,0 +1,34 @@
+# Code style from CLAUDE.md: Allman braces, 4-space indent, 120 columns.
+BasedOnStyle: Microsoft
+Language: Cpp
+Standard: c++20
+
+BreakBeforeBraces: Allman
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+
+AccessModifierOffset: -4
+NamespaceIndentation: None
+FixNamespaceComments: false
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+
+# Every brace on its own line; only a single-statement if may drop its braces (body on the next line).
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortLambdasOnASingleLine: All
+
+AlwaysBreakTemplateDeclarations: Yes
+BreakConstructorInitializers: BeforeComma
+PackConstructorInitializers: Never
+IndentCaseLabels: true
+SpaceAfterTemplateKeyword: false
+
+IncludeBlocks: Preserve
+SortIncludes: CaseSensitive

@@ -1,0 +1,41 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Command line arguments are ignored until the GUI can open files (M3).
+      "name": "GUI with sample fixture",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/msvc-debug/bin/gbva.exe",
+      "args": ["tests/fixtures/scaling.json"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "build"
+    },
+    {
+      // The render command arrives in milestone M6.
+      "name": "CLI render",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/msvc-debug/bin/gbva.exe",
+      "args": [
+        "render", "tests/fixtures/scaling.json",
+        "--view", "scaling",
+        "--out", "build/tmp.svg"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "build"
+    },
+    {
+      "name": "Unit tests",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/msvc-debug/bin/gbva_tests.exe",
+      "args": ["--gtest_break_on_failure"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "build"
+    }
+  ]
+}
