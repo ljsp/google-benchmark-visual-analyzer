@@ -26,6 +26,23 @@
       "problemMatcher": ["$msCompile"]
     },
     {
+      "label": "configure sample benchmarks",
+      "type": "cmake",
+      "command": "configure",
+      "preset": "msvc-fixtures",
+      "problemMatcher": []
+    },
+    {
+      // Builds the samples/ programs and runs them; their JSON output overwrites tests/fixtures/.
+      "label": "regenerate fixtures",
+      "type": "cmake",
+      "command": "build",
+      "preset": "msvc-fixtures",
+      "targets": ["gbva_fixtures"],
+      "dependsOn": "configure sample benchmarks",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
       // The batch command arrives in milestone M6.
       "label": "render website images",
       "type": "process",

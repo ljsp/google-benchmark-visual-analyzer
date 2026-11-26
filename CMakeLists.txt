@@ -31,6 +31,10 @@ include(Dependencies)
 
 add_subdirectory(src)
 
+if(GBVA_BUILD_SAMPLES)
+    add_subdirectory(samples)
+endif()
+
 if(GBVA_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)

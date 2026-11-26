@@ -32,11 +32,22 @@
       "description": "Release builds and images for the website",
       "inherits": "msvc-base",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "msvc-fixtures",
+      "displayName": "MSVC x64 Release, sample benchmarks",
+      "description": "Builds the Google Benchmark samples that regenerate tests/fixtures",
+      "inherits": "msvc-release",
+      "cacheVariables": {
+        "GBVA_BUILD_SAMPLES": "ON",
+        "GBVA_BUILD_TESTS": "OFF"
+      }
     }
   ],
   "buildPresets": [
     { "name": "msvc-debug", "configurePreset": "msvc-debug" },
-    { "name": "msvc-release", "configurePreset": "msvc-release" }
+    { "name": "msvc-release", "configurePreset": "msvc-release" },
+    { "name": "msvc-fixtures", "configurePreset": "msvc-fixtures", "targets": ["gbva_fixtures"] }
   ],
   "testPresets": [
     {

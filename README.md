@@ -4,7 +4,8 @@ Loads [Google Benchmark](https://github.com/google/benchmark) JSON output and dr
 desktop GUI for exploration, and a command line that writes website-ready SVG files (transparent background) with PNG
 as a fallback. See [docs/PLAN.md](docs/PLAN.md) for the full plan.
 
-**Status:** milestone M0 (project scaffold). The executable opens a window with the Dear ImGui and ImPlot demos.
+**Status:** milestone M1 (sample data). The executable opens a window with the Dear ImGui and ImPlot demos;
+the test fixtures are generated from real Google Benchmark programs.
 
 ## Prerequisites
 
@@ -29,6 +30,21 @@ Use `msvc-release` instead of `msvc-debug` for a release build. Add `-DGBVA_ASAN
 
 In VS Code, CMake Tools picks up the presets and loads the developer environment itself: select a preset, then
 build with `Ctrl+Shift+B` and debug with the configurations in `.vscode/launch.json`.
+
+## Test fixtures
+
+`tests/fixtures/*.json` are real Google Benchmark outputs, committed so the tests never depend on timing. Each comes
+from one program in [samples/](samples/), and together they cover every feature of the JSON format the parser must
+handle (argument forms, threads, repetitions and aggregates, complexity, counters, skips and errors).
+To regenerate them (about 30 seconds), run the VS Code task "regenerate fixtures", or:
+
+```powershell
+cmake --preset msvc-fixtures
+cmake --build --preset msvc-fixtures   # builds samples/ and rewrites tests/fixtures/*.json
+```
+
+The host name and the local path of the executable are replaced before the files are written.
+`FixtureCoverageTest` checks that each feature is still present after a regeneration.
 
 ## Dependencies
 
