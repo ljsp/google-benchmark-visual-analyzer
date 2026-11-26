@@ -1,5 +1,18 @@
+add_subdirectory(assets)
 add_subdirectory(core)
+add_subdirectory(views)
+add_subdirectory(platform)
 
-add_executable(gbva main.cpp)
+add_executable(gbva
+    main.cpp
+    app/Application.cpp
+    app/AppState.cpp
+    app/ContextPanel.cpp
+    app/DockLayout.cpp
+    app/FilePanel.cpp
+    app/LogPanel.cpp
+    app/MainMenu.cpp
+    app/ViewPanel.cpp
+)
 gbva_set_project_options(gbva)
-target_link_libraries(gbva PRIVATE imgui::imgui)
+target_link_libraries(gbva PRIVATE gbva_core gbva_views gbva_platform CLI11::CLI11)

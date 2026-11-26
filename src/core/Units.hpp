@@ -37,4 +37,10 @@ ScaledUnit ChooseByteRateUnit(double bytes_per_second);
 
 // Decimal prefixes k, M, G, T in front of base_symbol, for items/s and user counters.
 ScaledUnit ChooseDecimalUnit(double value, std::string_view base_symbol);
+
+// About three significant digits: "93.1", "1.25", "1234"; scientific notation below 0.01.
+std::string FormatNumber(double value);
+std::string FormatDuration(double nanoseconds);                        // "1.25 µs"
+std::string FormatByteRate(double bytes_per_second);                   // "3.20 GiB/s"
+std::string FormatDecimal(double value, std::string_view base_symbol); // "2.34 M items/s"
 }

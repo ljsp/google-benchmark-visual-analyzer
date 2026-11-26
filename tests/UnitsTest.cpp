@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 
+#include <limits>
+
 namespace gbva::tests
 {
 namespace
@@ -55,6 +57,17 @@ TEST(UnitsTest, ScalesByteRatesWithBinaryPrefixes)
     EXPECT_DOUBLE_EQ(ChooseByteRateUnit(bytes_per_kibibyte).divisor, bytes_per_kibibyte);
     EXPECT_EQ(ChooseByteRateUnit(2.0 * bytes_per_gibibyte).symbol, "GiB/s");
     EXPECT_EQ(ChooseByteRateUnit(far_beyond_largest_prefix).symbol, "TiB/s");
+}
+
+TEST(UnitsTest, FormatsNumbersForDisplay)
+{
+    constexpr double microseconds_in_nanoseconds = 1250.0;
+    constexpr double tiny_value = 4.28e-8;
+
+    EXPECT_EQ(FormatDuration(microseconds_in_nanoseconds), "1.25 µs");
+    EXPECT_EQ(FormatByteRate(2.0 * bytes_per_gibibyte), "2.00 GiB/s");
+    EXPECT_EQ(FormatNumber(tiny_value), "4.28e-08");
+    EXPECT_EQ(FormatDecimal(std::numeric_limits<double>::infinity(), ""), "inf");
 }
 
 TEST(UnitsTest, ScalesCountersWithDecimalPrefixes)

@@ -8,6 +8,7 @@ add_executable(gbva_tests
     NameParserTest.cpp
     UnitsTest.cpp
     QueryTest.cpp
+    RunTableTest.cpp
 )
 gbva_set_project_options(gbva_tests)
 target_link_libraries(gbva_tests PRIVATE gbva_core GTest::gtest_main)

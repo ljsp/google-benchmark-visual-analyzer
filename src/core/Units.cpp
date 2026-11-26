@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cmath>
+#include <format>
 #include <utility>
 
 namespace gbva
@@ -22,6 +23,8 @@ std::pair<std::size_t, double> ChoosePrefix(double value, double step, std::size
 {
     double divisor = 1.0;
     std::size_t prefix_index = 0;
+    if (!std::isfinite(value))
+        return {prefix_index, divisor};
     while (std::abs(value) >= divisor * step && prefix_index + 1 < prefix_count)
     {
         divisor *= step;
@@ -113,5 +116,45 @@ ScaledUnit ChooseDecimalUnit(double value, std::string_view base_symbol)
     if (base_symbol.empty())
         return {divisor, std::string(prefix)};
     return {divisor, std::string(prefix) + " " + std::string(base_symbol)};
+}
+
+std::string FormatNumber(double value)
+{
+    constexpr double one_decimal_threshold = 10.0;
+    constexpr double no_decimal_threshold = 100.0;
+    constexpr double scientific_threshold = 0.01;
+
+    if (std::isnan(value))
+        return "NaN";
+    if (std::isinf(value))
+        return value > 0.0 ? "inf" : "-inf";
+
+    const double magnitude = std::abs(value);
+    if (magnitude >= no_decimal_threshold)
+        return std::format("{:.0f}", value);
+    if (magnitude >= one_decimal_threshold)
+        return std::format("{:.1f}", value);
+    if (magnitude >= scientific_threshold || magnitude == 0.0)
+        return std::format("{:.2f}", value);
+    return std::format("{:.2e}", value);
+}
+
+std::string FormatDuration(double nanoseconds)
+{
+    const TimeUnit unit = ChooseTimeUnit(nanoseconds);
+    return FormatNumber(FromNanoseconds(nanoseconds, unit)) + " " + std::string(TimeUnitSymbol(unit));
+}
+
+std::string FormatByteRate(double bytes_per_second)
+{
+    const ScaledUnit unit = ChooseByteRateUnit(bytes_per_second);
+    return FormatNumber(bytes_per_second / unit.divisor) + " " + unit.symbol;
+}
+
+std::string FormatDecimal(double value, std::string_view base_symbol)
+{
+    const ScaledUnit unit = ChooseDecimalUnit(value, base_symbol);
+    const std::string number = FormatNumber(value / unit.divisor);
+    return unit.symbol.empty() ? number : number + " " + unit.symbol;
 }
 }

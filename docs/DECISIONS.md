@@ -52,3 +52,13 @@ Choices not covered by [PLAN.md](PLAN.md), one line of reasoning each.
 - **Byte rates use binary prefixes (KiB/s, MiB/s, GiB/s)**, matching Google Benchmark, which counts `bytes_per_second` in base 1024.
 - **Paths are converted to and from UTF-8 explicitly** (`core/Paths.hpp`), because `path::string()` throws on Windows for characters outside the ANSI code page.
 - **`bugprone-exception-escape` and `performance-enum-size` are disabled** in `.clang-tidy`: they flag every plain struct holding a `std::string` and every small enum.
+
+## M3
+
+- **Inter 4.1 Regular is committed in `assets/fonts/` with its OFL licence**, as the plan's layout shows, and compiled into the executable at build time (`cmake/EmbedFile.cmake`): the GUI, PNG and SVG use the same bytes and no font file is needed at runtime. It is the only third-party file in the repository, and it is an asset, not code.
+- **The run table is built in `gbva_core` (`RunTable`)** and only drawn by `gbva_views`, so its columns, sorting, Markdown and CSV are unit tested. Markdown copies the displayed values; CSV copies raw numbers, with times in nanoseconds.
+- **The table filter is a plain string with comma-separated include and `-exclude` terms** instead of `ImGuiTextFilter`, which ImGui 1.93 makes impossible to copy or move (its item type is only forward-declared).
+- **`imgui_stdlib` is part of the `imgui` target**, so text fields bind to `std::string`.
+- **`GlfwSession` is reference counted**, so the GUI window and the offscreen PNG renderer (M6) can both use GLFW.
+- **CLI11 parses the command line from M3 on** (positional files open in the GUI); `ensure_utf8` gives UTF-8 arguments on Windows, and `CLI11_PARSE` catches CLI11's parse exceptions, a third exception boundary.
+- **Native file dialogs run between frames**, since they block.

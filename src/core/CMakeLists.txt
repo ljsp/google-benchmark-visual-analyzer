@@ -4,6 +4,7 @@ add_library(gbva_core STATIC
     NameParser.cpp
     Paths.cpp
     Query.cpp
+    RunTable.cpp
     Units.cpp
 )
 gbva_set_project_options(gbva_core)
