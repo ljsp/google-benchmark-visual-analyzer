@@ -102,3 +102,12 @@ Choices not covered by [PLAN.md](PLAN.md), one line of reasoning each.
 - **The PNG test skips, rather than fails, when no OpenGL 3.3 context exists**, as on CI runners without a GPU.
 - **`gbva.exe` sets the console output code page to UTF-8** (`src/platform/Shell.cpp`) so messages with µs or non-ASCII paths print correctly.
 - **`site-charts.json` at the repository root** renders the README images from the fixtures into `docs/screenshots/`.
+
+## M7
+
+- **Before/after fixtures come from one sample compiled twice** (`GBVA_SAMPLE_VARIANT=0/1`) with known differences: half the work (faster), twice the work (slower), the same work (unchanged), three quarters of the work for a family, and one benchmark in each file only. They were generated without regenerating the other fixtures, so the reviewed golden SVGs stay valid.
+- **Runs are matched by name**, aggregate suffix included, so a mean is compared with a mean; runs found in only one file are listed in the subtitle rather than dropped silently.
+- **Percent change is (contender − baseline) / baseline**; times are better when lower, throughput and counters when higher; a change within the threshold (default 5%) is "unchanged".
+- **The compare chart is horizontal bars sharing one slot per benchmark** (`bars_share_slot`), coloured by the faster, slower and unchanged roles of the theme; the command line and the GUI default to horizontal bars and a bottom legend.
+- **Tests compare CPU time**: in the fixtures, the real time of the unchanged benchmark moved by 5.8%, an example of why CPU time is the default metric.
+- **The GUI compares the files marked B (baseline) and C (contender)** in the Files panel, the first two files by default.

@@ -22,6 +22,13 @@ std::size_t CountBarSeries(const ChartSpec& spec)
         std::ranges::count(spec.series, SeriesKind::Bars, [](const Series& series) { return series.kind; }));
 }
 
+BarSlot BarSlotForSeries(const ChartSpec& spec, std::size_t bar_series_index)
+{
+    if (spec.bars_share_slot)
+        return ComputeBarSlot(0, 1);
+    return ComputeBarSlot(bar_series_index, CountBarSeries(spec));
+}
+
 std::string AxisLabel(const Axis& axis)
 {
     if (axis.unit.empty())

@@ -26,7 +26,7 @@ Expected<std::vector<BenchmarkFile>, std::string> LoadInputs(const RenderJob& jo
 Expected<chart::ChartSpec, std::string> BuildJobChart(const std::vector<BenchmarkFile>& files, const RenderJob& job)
 {
     if (job.request.kind == chart::ChartKind::Compare)
-        return Unexpected(std::string("the compare view is not available yet"));
+        return chart::BuildCompareChart(files[0], files[1], job.request);
     return chart::BuildChart(files.front(), job.request);
 }
 

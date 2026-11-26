@@ -40,7 +40,55 @@ std::array<ChartViewState, chart_view_count> MakeDefaultChartViews()
     chart_views[1].request.kind = chart::ChartKind::Scaling;
     chart_views[2].request.kind = chart::ChartKind::Counter;
     chart_views[2].request.query.metric = ParseMetric("bytes_per_second");
+    constexpr std::size_t compare_view_index = 3;
+    chart_views[compare_view_index].request.kind = chart::ChartKind::Compare;
+    chart_views[compare_view_index].request.options.horizontal_bars = true;
+    chart_views[compare_view_index].request.options.legend_position = chart::LegendPosition::Bottom;
     return chart_views;
+}
+
+ComparedFiles FindComparedFiles(const AppState& state)
+{
+    const bool has_choice = state.baseline_file_index || state.contender_file_index;
+    const std::optional<std::size_t> baseline_index =
+        has_choice ? state.baseline_file_index : std::optional<std::size_t>(0);
+    const std::optional<std::size_t> contender_index =
+        has_choice ? state.contender_file_index : std::optional<std::size_t>(1);
+    const auto file_at = [&state](const std::optional<std::size_t>& index) -> const LoadedFile*
+    { return index && *index < state.files.size() ? &state.files[*index] : nullptr; };
+    return {file_at(baseline_index), file_at(contender_index)};
+}
+
+Expected<chart::ChartSpec, std::string> BuildViewChart(AppState& state, ViewTab tab)
+{
+    const ChartViewState* chart_view = ChartViewFor(state, tab);
+    if (chart_view == nullptr)
+        return Unexpected(std::string("The table has no chart."));
+    if (chart_view->request.kind == chart::ChartKind::Compare)
+    {
+        const ComparedFiles compared_files = FindComparedFiles(state);
+        if (compared_files.baseline == nullptr || compared_files.contender == nullptr)
+            return Unexpected(std::string("Mark a baseline (B) and a contender (C) in the Files panel."));
+        return chart::BuildCompareChart(compared_files.baseline->data, compared_files.contender->data,
+                                        chart_view->request);
+    }
+    const LoadedFile* file = SelectedFile(state);
+    if (file == nullptr)
+        return Unexpected(std::string("Open a file first."));
+    return chart::BuildChart(file->data, chart_view->request);
+}
+
+std::vector<std::filesystem::path> ViewInputs(AppState& state, ViewTab tab)
+{
+    if (tab == ViewTab::Compare)
+    {
+        const ComparedFiles compared_files = FindComparedFiles(state);
+        if (compared_files.baseline == nullptr || compared_files.contender == nullptr)
+            return {};
+        return {compared_files.baseline->data.source_path, compared_files.contender->data.source_path};
+    }
+    const LoadedFile* file = SelectedFile(state);
+    return file == nullptr ? std::vector<std::filesystem::path>() : std::vector{file->data.source_path};
 }
 
 ChartViewState* ChartViewFor(AppState& state, ViewTab tab)
@@ -65,6 +113,8 @@ std::optional<chart::ChartKind> ChartKindFor(ViewTab tab)
             return chart::ChartKind::Scaling;
         case ViewTab::Counter:
             return chart::ChartKind::Counter;
+        case ViewTab::Compare:
+            return chart::ChartKind::Compare;
     }
     return std::nullopt;
 }
@@ -107,6 +157,13 @@ void CloseFile(AppState& state, std::size_t file_index)
     if (file_index >= state.files.size())
         return;
     state.files.erase(state.files.begin() + static_cast<std::ptrdiff_t>(file_index));
+    for (std::optional<std::size_t>* compared_index : {&state.baseline_file_index, &state.contender_file_index})
+    {
+        if (*compared_index == file_index)
+            compared_index->reset();
+        else if (*compared_index && **compared_index > file_index)
+            --**compared_index;
+    }
     if (state.files.empty())
     {
         state.selected_file_index.reset();

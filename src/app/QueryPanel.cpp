@@ -38,6 +38,7 @@ constexpr int smallest_image_side = 100;
 constexpr int largest_image_side = 8000;
 constexpr double smallest_pixel_scale = 0.5;
 constexpr double largest_pixel_scale = 4.0;
+constexpr double threshold_fast_step = 5.0;
 
 template<class Value, std::size_t ChoiceCount>
 void DrawChoiceCombo(const char* label, Value& value, const Choices<Value, ChoiceCount>& choices)
@@ -138,6 +139,15 @@ void DrawQuerySection(const BenchmarkFile& file, Query& query)
     DrawFamilyChecklist(file, query);
 }
 
+void DrawCompareOptions(chart::ChartOptions& options)
+{
+    ImGui::InputDouble("Noise threshold (%)", &options.noise_threshold_percent, 1.0, threshold_fast_step, "%.1f");
+    options.noise_threshold_percent = std::max(options.noise_threshold_percent, 0.0);
+    ImGui::Checkbox("Horizontal bars", &options.horizontal_bars);
+    DrawChoiceCombo("Legend", options.legend_position, legend_choices);
+    ImGui::TextDisabled("Mark the baseline (B) and contender (C) in the Files panel.");
+}
+
 bool UsesBars(const chart::ChartRequest& request)
 {
     return request.kind == chart::ChartKind::Bar ||
@@ -148,6 +158,11 @@ void DrawChartOptions(const BenchmarkFile& file, chart::ChartRequest& request)
 {
     chart::ChartOptions& options = request.options;
     ImGui::SeparatorText("Chart");
+    if (request.kind == chart::ChartKind::Compare)
+    {
+        DrawCompareOptions(options);
+        return;
+    }
     if (request.kind == chart::ChartKind::Counter)
         DrawChoiceCombo("Style", options.counter_style, counter_style_choices);
     if (UsesBars(request))

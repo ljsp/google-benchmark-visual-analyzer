@@ -75,11 +75,14 @@ chart::SvgOptions MakeSvgOptions(const ExportSettings& settings)
     return options;
 }
 
-cli::ChartEntry DescribeView(const LoadedFile& file, const chart::ChartRequest& request,
+cli::ChartEntry DescribeView(const std::vector<std::filesystem::path>& inputs, const chart::ChartRequest& request,
                              const std::filesystem::path& config_directory)
 {
     cli::ChartEntry entry;
-    entry.inputs = {RelativePathText(file.data.source_path, config_directory)};
+    for (const std::filesystem::path& input : inputs)
+    {
+        entry.inputs.push_back(RelativePathText(input, config_directory));
+    }
     entry.view = chart::ChartKindKey(request.kind);
     if (!request.query.name_filter.empty())
         entry.filter = request.query.name_filter;
@@ -87,7 +90,8 @@ cli::ChartEntry DescribeView(const LoadedFile& file, const chart::ChartRequest& 
     entry.aggregate = AggregateChoiceKey(request.query.aggregate_choice);
     entry.hidden_families = {request.query.hidden_families.begin(), request.query.hidden_families.end()};
     DescribeChartOptions(request, entry);
-    entry.out = std::format("images/{}-{}.svg", PathToUtf8(file.data.source_path.stem()), *entry.view);
+    const std::string input_stem = inputs.empty() ? std::string("chart") : PathToUtf8(inputs.back().stem());
+    entry.out = std::format("images/{}-{}.svg", input_stem, *entry.view);
     return entry;
 }
 
@@ -111,7 +115,7 @@ void ExportActiveChart(AppState& state)
         Log(state, LogLevel::Warning, "Select a chart tab to export it.");
         return;
     }
-    const auto spec = chart::BuildChart(SelectedFile(state)->data, chart_view->request);
+    const auto spec = BuildViewChart(state, state.active_view);
     if (!spec)
     {
         Log(state, LogLevel::Error, spec.error());
@@ -154,7 +158,8 @@ void SaveViewToConfig(AppState& state)
         return;
     }
     const std::filesystem::path& config_path = **selected_path;
-    const cli::ChartEntry entry = DescribeView(*SelectedFile(state), chart_view->request, config_path.parent_path());
+    const cli::ChartEntry entry =
+        DescribeView(ViewInputs(state, state.active_view), chart_view->request, config_path.parent_path());
     const auto saved = cli::AppendChartToConfig(config_path, entry, DescribeExportSettings(state.export_settings));
     if (!saved)
     {

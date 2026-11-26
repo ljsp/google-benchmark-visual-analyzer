@@ -41,10 +41,11 @@ enum class ViewTab
     Table,
     Bar,
     Scaling,
-    Counter
+    Counter,
+    Compare
 };
 
-constexpr std::size_t chart_view_count = 3;
+constexpr std::size_t chart_view_count = 4;
 
 // One per chart tab: what the query panel edits, and the last chart drawn, to refit the axes when it changes.
 struct ChartViewState
@@ -71,6 +72,8 @@ struct AppState
 {
     std::vector<LoadedFile> files;
     std::optional<std::size_t> selected_file_index;
+    std::optional<std::size_t> baseline_file_index; // without a choice, the first two files are compared
+    std::optional<std::size_t> contender_file_index;
     ViewTab active_view = ViewTab::Table;
     std::array<ChartViewState, chart_view_count> chart_views = MakeDefaultChartViews();
     ExportSettings export_settings;
@@ -94,4 +97,18 @@ std::string DisplayName(const LoadedFile& file);
 // The chart state of a chart tab, or null for the table.
 ChartViewState* ChartViewFor(AppState& state, ViewTab tab);
 std::optional<chart::ChartKind> ChartKindFor(ViewTab tab);
+
+struct ComparedFiles
+{
+    const LoadedFile* baseline = nullptr;
+    const LoadedFile* contender = nullptr;
+};
+
+ComparedFiles FindComparedFiles(const AppState& state);
+
+// The chart of a tab: from the selected file, or from the baseline and contender for the compare tab.
+Expected<chart::ChartSpec, std::string> BuildViewChart(AppState& state, ViewTab tab);
+
+// The files a chart tab reads, for "Save view to config".
+std::vector<std::filesystem::path> ViewInputs(AppState& state, ViewTab tab);
 }

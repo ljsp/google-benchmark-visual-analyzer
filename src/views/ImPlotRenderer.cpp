@@ -234,13 +234,12 @@ void DrawChart(const chart::ChartSpec& spec, const chart::Theme& theme, ImVec2 s
 
     SetupAxes(spec, fit_axes);
     SetupLegend(spec.legend_position);
-    const std::size_t bar_series_count = chart::CountBarSeries(spec);
     std::size_t bar_series_index = 0;
     for (const chart::Series& series : spec.series)
     {
         if (series.kind == chart::SeriesKind::Bars)
         {
-            DrawBars(series, chart::ComputeBarSlot(bar_series_index, bar_series_count), spec.horizontal_bars, theme);
+            DrawBars(series, chart::BarSlotForSeries(spec, bar_series_index), spec.horizontal_bars, theme);
             ++bar_series_index;
         }
         else

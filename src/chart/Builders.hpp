@@ -71,6 +71,10 @@ Expected<ChartSpec, std::string> BuildChart(const BenchmarkFile& file, const Cha
 Expected<ChartSpec, std::string> BuildBarChart(const BenchmarkFile& file, const ChartRequest& request);
 Expected<ChartSpec, std::string> BuildScalingChart(const BenchmarkFile& file, const ChartRequest& request);
 
+// Percent change of each benchmark found in both files, coloured faster, slower or within the noise threshold.
+Expected<ChartSpec, std::string> BuildCompareChart(const BenchmarkFile& baseline, const BenchmarkFile& contender,
+                                                   const ChartRequest& request);
+
 // Command line and config names.
 std::optional<ChartKind> ParseChartKind(std::string_view key);
 std::string_view ChartKindKey(ChartKind kind);

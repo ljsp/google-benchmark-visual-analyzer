@@ -31,6 +31,8 @@ constexpr auto fixture_expectations = std::to_array<FixtureExpectation>({
     {"repetitions.json", 33, 18, 0, 0},
     {"counters.json", 36, 0, 0, 6},
     {"edge_cases.json", 7, 0, 3, 1},
+    {"compare_before.json", 7, 0, 0, 0},
+    {"compare_after.json", 7, 0, 0, 0},
 });
 
 class JsonParserFixtureTest : public testing::TestWithParam<FixtureExpectation>

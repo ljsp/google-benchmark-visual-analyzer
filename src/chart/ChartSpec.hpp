@@ -82,6 +82,7 @@ struct ChartSpec
     Axis y_axis;
     std::vector<Series> series;
     bool horizontal_bars = false;
+    bool bars_share_slot = false; // each category has one bar, whichever series holds it (compare charts)
     LegendPosition legend_position = LegendPosition::TopRight;
 
     bool operator==(const ChartSpec&) const = default;
@@ -96,6 +97,9 @@ struct BarSlot
 
 BarSlot ComputeBarSlot(std::size_t bar_series_index, std::size_t bar_series_count);
 std::size_t CountBarSeries(const ChartSpec& spec);
+
+// The slot of the n-th bar series of a chart, taking bars_share_slot into account.
+BarSlot BarSlotForSeries(const ChartSpec& spec, std::size_t bar_series_index);
 
 // "CPU time (µs)", or the title alone when there is no unit.
 std::string AxisLabel(const Axis& axis);

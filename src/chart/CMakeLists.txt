@@ -4,6 +4,7 @@ add_library(gbva_chart STATIC
     BuilderSupport.cpp
     Builders.cpp
     ChartSpec.cpp
+    CompareChartBuilder.cpp
     ScalingChartBuilder.cpp
     Layout.cpp
     SvgWriter.cpp

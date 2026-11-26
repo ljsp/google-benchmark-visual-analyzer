@@ -1,5 +1,6 @@
 # Pure C++: model, parsing and queries. No ImGui, ImPlot, GLFW, GL or Windows headers.
 add_library(gbva_core STATIC
+    Compare.cpp
     JsonParser.cpp
     NameParser.cpp
     Paths.cpp

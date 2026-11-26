@@ -36,6 +36,13 @@
       "out": "docs/screenshots/repetitions.svg"
     },
     {
+      "input": ["tests/fixtures/compare_before.json", "tests/fixtures/compare_after.json"],
+      "view": "compare",
+      "title": "Before and after: CPU time change",
+      "legend": "bottom",
+      "out": "docs/screenshots/compare.svg"
+    },
+    {
       "input": "tests/fixtures/counters.json",
       "view": "counter",
       "metric": "bytes_per_second",

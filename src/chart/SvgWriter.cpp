@@ -395,14 +395,13 @@ void WriteSeries(SvgDocument& document, const ChartSpec& spec, const ChartLayout
                  std::string_view id)
 {
     document.OpenElement(std::format(R"svg(g clip-path="url(#{}-plot)")svg", id));
-    const std::size_t bar_series_count = CountBarSeries(spec);
     std::size_t bar_series_index = 0;
     for (const Series& series : spec.series)
     {
         if (series.kind == SeriesKind::Bars)
         {
-            WriteBarSeries(document, series, ComputeBarSlot(bar_series_index, bar_series_count), layout,
-                           spec.horizontal_bars, theme);
+            WriteBarSeries(document, series, BarSlotForSeries(spec, bar_series_index), layout, spec.horizontal_bars,
+                           theme);
             ++bar_series_index;
         }
         else

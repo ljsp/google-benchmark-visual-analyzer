@@ -175,6 +175,27 @@ INSTANTIATE_TEST_SUITE_P(Charts, GoldenSvgTest, testing::ValuesIn(GoldenCases())
                          [](const testing::TestParamInfo<GoldenCase>& parameter_info)
                          { return std::string(parameter_info.param.golden_name); });
 
+TEST(GoldenSvgTest, CompareChartMatchesTheReviewedFile)
+{
+    chart::ChartRequest request = MakeRequest(chart::ChartKind::Compare, "cpu_time");
+    request.options.horizontal_bars = true;
+    request.options.legend_position = chart::LegendPosition::Bottom;
+    const auto spec =
+        chart::BuildCompareChart(LoadFixture("compare_before.json"), LoadFixture("compare_after.json"), request);
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    const std::string svg = chart::WriteSvg(*spec, MakeSvgOptions(chart::ThemeKind::Auto, true));
+    constexpr std::string_view golden_name = "compare_auto";
+
+    if (ShouldUpdateGoldenFiles())
+    {
+        std::ofstream(GoldenPath(golden_name), std::ios::binary) << svg;
+        GTEST_SKIP() << "golden file rewritten";
+    }
+    const std::string golden_svg = ReadTextFile(GoldenPath(golden_name));
+    ASSERT_FALSE(golden_svg.empty()) << "missing golden file; run with GBVA_UPDATE_GOLDEN=1";
+    EXPECT_TRUE(svg == golden_svg) << "first difference at line " << FirstDifferentLine(svg, golden_svg);
+}
+
 TEST(SvgWriterTest, EscapesBenchmarkNames)
 {
     EXPECT_EQ(chart::EscapeXml(R"(BM_Foo<int> & "x" 'y')"), "BM_Foo&lt;int&gt; &amp; &quot;x&quot; &apos;y&apos;");

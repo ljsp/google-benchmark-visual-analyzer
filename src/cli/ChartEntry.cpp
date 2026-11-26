@@ -120,6 +120,9 @@ Expected<chart::ChartRequest, std::string> MakeChartRequest(const ChartEntry& en
     if (!applied)
         return Unexpected(applied.error());
     ApplyTextOptions(entry, request.options);
+    // Benchmark names are long; a comparison reads best as horizontal bars unless asked otherwise.
+    if (request.kind == chart::ChartKind::Compare && !entry.horizontal)
+        request.options.horizontal_bars = true;
     return request;
 }
 

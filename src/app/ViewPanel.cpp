@@ -10,12 +10,15 @@ namespace gbva::app
 {
 namespace
 {
-constexpr std::array<std::pair<const char*, ViewTab>, 4> view_tabs = {
-    {{"Table", ViewTab::Table}, {"Bar", ViewTab::Bar}, {"Scaling", ViewTab::Scaling}, {"Counter", ViewTab::Counter}}};
+constexpr std::array<std::pair<const char*, ViewTab>, 5> view_tabs = {{{"Table", ViewTab::Table},
+                                                                       {"Bar", ViewTab::Bar},
+                                                                       {"Scaling", ViewTab::Scaling},
+                                                                       {"Counter", ViewTab::Counter},
+                                                                       {"Compare", ViewTab::Compare}}};
 
-void DrawChartTab(const LoadedFile& file, ChartViewState& chart_view)
+void DrawChartTab(AppState& state, ViewTab tab, ChartViewState& chart_view)
 {
-    const Expected<chart::ChartSpec, std::string> spec = chart::BuildChart(file.data, chart_view.request);
+    const Expected<chart::ChartSpec, std::string> spec = BuildViewChart(state, tab);
     if (!spec)
     {
         ImGui::TextColored(colors::warning_text, "%s", spec.error().c_str());
@@ -40,7 +43,7 @@ void DrawTab(AppState& state, LoadedFile& file, ViewTab tab)
         ImGui::PopID();
         return;
     }
-    DrawChartTab(file, *chart_view);
+    DrawChartTab(state, tab, *chart_view);
 }
 }
 
