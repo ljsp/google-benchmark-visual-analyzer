@@ -140,6 +140,10 @@ void OpenFile(AppState& state, const std::filesystem::path& file_path)
         Log(state, LogLevel::Warning, std::format("{}: {}", file_name, warning));
     }
     Log(state, LogLevel::Info, std::format("Loaded {} ({} runs)", file_name, loaded_file.data.runs.size()));
+    std::error_code error_code;
+    const std::filesystem::path absolute_path = std::filesystem::absolute(file_path, error_code);
+    AddRecentFile(state.user_settings.recent_files, PathToUtf8(error_code ? file_path : absolute_path));
+    SaveUserSettings(state);
 
     const std::optional<std::size_t> open_file_index = FindOpenFile(state, file_path);
     if (open_file_index)
@@ -160,9 +164,13 @@ void CloseFile(AppState& state, std::size_t file_index)
     for (std::optional<std::size_t>* compared_index : {&state.baseline_file_index, &state.contender_file_index})
     {
         if (*compared_index == file_index)
+        {
             compared_index->reset();
+        }
         else if (*compared_index && **compared_index > file_index)
+        {
             --**compared_index;
+        }
     }
     if (state.files.empty())
     {

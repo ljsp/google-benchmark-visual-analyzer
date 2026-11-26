@@ -41,17 +41,6 @@
       "title": "Before and after: CPU time change",
       "legend": "bottom",
       "out": "docs/screenshots/compare.svg"
-    },
-    {
-      "input": "tests/fixtures/counters.json",
-      "view": "counter",
-      "metric": "bytes_per_second",
-      "title": "Copy throughput by block size",
-      "xTitle": "Block size (bytes)",
-      "legend": "bottom",
-      "theme": "publication",
-      "out": "docs/screenshots/throughput.png",
-      "scale": 2
     }
   ]
 }

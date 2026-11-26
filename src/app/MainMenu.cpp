@@ -1,5 +1,6 @@
 #include "app/Export.hpp"
 #include "app/Panels.hpp"
+#include "core/Paths.hpp"
 
 #include <GLFW/glfw3.h>
 #include <implot.h>
@@ -10,12 +11,50 @@ namespace
 {
 constexpr const char* about_popup_name = "About gbva";
 
+void DrawRecentFilesMenu(AppState& state)
+{
+    if (!ImGui::BeginMenu("Open recent", !state.user_settings.recent_files.empty()))
+        return;
+    // Copied, because opening a file reorders the list.
+    const std::vector<std::string> recent_files = state.user_settings.recent_files;
+    for (const std::string& recent_file : recent_files)
+    {
+        if (ImGui::MenuItem(recent_file.c_str()))
+            OpenFile(state, PathFromUtf8(recent_file));
+    }
+    ImGui::Separator();
+    if (ImGui::MenuItem("Clear list"))
+    {
+        state.user_settings.recent_files.clear();
+        SaveUserSettings(state);
+    }
+    ImGui::EndMenu();
+}
+
+void DrawViewMenu(AppState& state)
+{
+    if (!ImGui::BeginMenu("View"))
+        return;
+    if (ImGui::MenuItem("Dark theme", nullptr, state.gui_theme == chart::ThemeKind::Dark))
+    {
+        ApplyGuiTheme(state, chart::ThemeKind::Dark);
+        SaveUserSettings(state);
+    }
+    if (ImGui::MenuItem("Light theme", nullptr, state.gui_theme == chart::ThemeKind::Light))
+    {
+        ApplyGuiTheme(state, chart::ThemeKind::Light);
+        SaveUserSettings(state);
+    }
+    ImGui::EndMenu();
+}
+
 void DrawFileMenu(AppState& state)
 {
     if (!ImGui::BeginMenu("File"))
         return;
     if (ImGui::MenuItem("Open...", "Ctrl+O"))
         state.is_open_dialog_requested = true;
+    DrawRecentFilesMenu(state);
     const bool has_selection = SelectedFile(state) != nullptr;
     if (ImGui::MenuItem("Close", nullptr, false, has_selection))
         CloseFile(state, *state.selected_file_index);
@@ -44,6 +83,7 @@ void DrawMainMenu(AppState& state)
     if (!ImGui::BeginMainMenuBar())
         return;
     DrawFileMenu(state);
+    DrawViewMenu(state);
     if (ImGui::BeginMenu("Help"))
     {
         if (ImGui::MenuItem("About"))

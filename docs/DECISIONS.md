@@ -111,3 +111,12 @@ Choices not covered by [PLAN.md](PLAN.md), one line of reasoning each.
 - **The compare chart is horizontal bars sharing one slot per benchmark** (`bars_share_slot`), coloured by the faster, slower and unchanged roles of the theme; the command line and the GUI default to horizontal bars and a bottom legend.
 - **Tests compare CPU time**: in the fixtures, the real time of the unchanged benchmark moved by 5.8%, an example of why CPU time is the default metric.
 - **The GUI compares the files marked B (baseline) and C (contender)** in the Files panel, the first two files by default.
+
+## M8
+
+- **Hot reload polls modification times twice a second** for every open file; a file that changed but cannot be parsed (a benchmark still writing it) keeps its old data until the next change. The table filter survives a reload.
+- **Settings live in `%LOCALAPPDATA%\gbva`**: `imgui.ini` (layout) and `gbva.ini` (recent files, GUI theme), so they no longer depend on the folder gbva starts from. `gbva.ini` is a small INI parsed in `gbva_core` (unit tested); unknown lines are ignored.
+- **The GUI theme (View menu) switches Dear ImGui, ImPlot and the chart palette together**, dark or light; exported files keep their own theme setting.
+- **`site-charts.json` lists SVG charts only**: hosted CI runners have no OpenGL 3.3 driver, so a PNG entry would fail `gbva batch` there. The PNG path stays covered by its test, which skips without OpenGL.
+- **CI checks that `docs/screenshots` is exactly what `gbva batch` writes** (`git diff --exit-code`), so the README cannot show stale images. The output was verified byte-identical between a VS 2026 Debug build and a VS 2022 Release build.
+- **CI builds the `msvc-release` preset with `/WX`** on `windows-latest` with the MSVC environment from `ilammy/msvc-dev-cmd`, caching `%LOCALAPPDATA%\CPM`; actions are pinned to their latest major versions (checkout v7, cache v6, upload-artifact v7). The workflow has not run yet: the repository has no remote.

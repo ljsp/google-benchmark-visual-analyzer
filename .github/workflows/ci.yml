@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Loads the MSVC developer environment, which the presets expect (external architecture strategy).
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      # Dependencies are downloaded once per version of cmake/Dependencies.cmake.
+      - uses: actions/cache@v6
+        with:
+          path: ~\AppData\Local\CPM
+          key: cpm-${{ hashFiles('cmake/Dependencies.cmake', 'cmake/CPM.cmake') }}
+
+      - name: Configure
+        run: cmake --preset msvc-release -DGBVA_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build --preset msvc-release
+
+      # The PNG test skips itself: hosted runners have no OpenGL 3.3 driver.
+      - name: Test
+        run: ctest --preset msvc-release
+
+      - name: Render the website images
+        run: build/msvc-release/bin/gbva.exe batch site-charts.json
+
+      # The README shows these files: they must be exactly what gbva batch writes.
+      - name: Check the committed images are current
+        run: git diff --exit-code -- docs/screenshots
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: charts
+          path: docs/screenshots/

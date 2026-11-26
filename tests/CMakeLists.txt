@@ -14,6 +14,7 @@ add_executable(gbva_tests
     GoldenSvgTest.cpp
     CliTest.cpp
     CompareTest.cpp
+    UserSettingsTest.cpp
 )
 gbva_set_project_options(gbva_tests)
 target_link_libraries(gbva_tests PRIVATE gbva_core gbva_chart gbva_cli GTest::gtest_main)

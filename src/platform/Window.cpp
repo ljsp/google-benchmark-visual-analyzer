@@ -84,14 +84,16 @@ Expected<void, std::string> Window::Initialize(const WindowOptions& options)
     glfwSwapInterval(vsync_swap_interval);
     glfwSetWindowUserPointer(glfw_window.get(), this);
     glfwSetDropCallback(glfw_window.get(), &Window::HandleDrop);
-    return InitializeImGui();
+    return InitializeImGui(options.imgui_ini_path);
 }
 
-Expected<void, std::string> Window::InitializeImGui()
+Expected<void, std::string> Window::InitializeImGui(const std::filesystem::path& ini_path)
 {
     IMGUI_CHECKVERSION();
     imgui_context = ImGui::CreateContext();
     implot_context = ImPlot::CreateContext();
+    imgui_ini_path = PathToUtf8(ini_path);
+    ImGui::GetIO().IniFilename = imgui_ini_path.empty() ? nullptr : imgui_ini_path.c_str();
     ConfigureImGui(ImGui_ImplGlfw_GetContentScaleForMonitor(glfwGetPrimaryMonitor()));
 
     has_glfw_backend = ImGui_ImplGlfw_InitForOpenGL(glfw_window.get(), install_glfw_callbacks);

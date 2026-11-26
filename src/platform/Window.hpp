@@ -20,6 +20,7 @@ struct WindowOptions
     int width = 0;
     int height = 0;
     std::string title;
+    std::filesystem::path imgui_ini_path; // empty: the layout is not saved
 };
 
 // The GUI window: GLFW window, OpenGL 3.3 context, Dear ImGui and ImPlot contexts and their backends.
@@ -51,7 +52,7 @@ public:
 
 private:
     Expected<void, std::string> Initialize(const WindowOptions& options);
-    Expected<void, std::string> InitializeImGui();
+    Expected<void, std::string> InitializeImGui(const std::filesystem::path& ini_path);
     static void HandleDrop(GLFWwindow* glfw_window, int path_count, const char** paths);
 
     struct GlfwWindowDeleter
@@ -65,6 +66,7 @@ private:
     ImPlotContext* implot_context = nullptr;
     bool has_glfw_backend = false;
     bool has_opengl_backend = false;
+    std::string imgui_ini_path; // UTF-8, kept alive for Dear ImGui, which only stores the pointer
     std::vector<std::filesystem::path> dropped_paths;
 };
 }

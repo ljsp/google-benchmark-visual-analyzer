@@ -17,6 +17,7 @@ add_executable(gbva
     app/LogPanel.cpp
     app/MainMenu.cpp
     app/QueryPanel.cpp
+    app/Session.cpp
     app/ViewPanel.cpp
 )
 gbva_set_project_options(gbva)

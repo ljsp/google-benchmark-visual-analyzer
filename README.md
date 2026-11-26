@@ -1,22 +1,107 @@
 # Google Benchmark Visual Analyzer (gbva)
 
-Loads [Google Benchmark](https://github.com/google/benchmark) JSON output and draws it as charts: an interactive
-desktop GUI for exploration, and a command line that writes website-ready SVG files (transparent background) with PNG
-as a fallback. See [docs/PLAN.md](docs/PLAN.md) for the full plan.
+Charts for [Google Benchmark](https://github.com/google/benchmark) results. `gbva` reads the JSON that
+`--benchmark_out=results.json --benchmark_out_format=json` writes and draws it two ways:
 
-**Status:** milestone M1 (sample data). The executable opens a window with the Dear ImGui and ImPlot demos;
-the test fixtures are generated from real Google Benchmark programs.
+- **an interactive desktop GUI** to explore runs: filter, switch metrics, compare a baseline with a new run, export;
+- **a command line** that writes website-ready **SVG** files (transparent background, light and dark mode from one
+  file) and PNG as a fallback, so one command regenerates every chart of a page.
 
-## Prerequisites
+Every image below was written by `gbva batch site-charts.json` from the test fixtures in this repository.
 
-- Windows with Visual Studio 2022 or 2026 (or its Build Tools), workload "Desktop development with C++",
-  which brings MSVC, CMake and Ninja
-- Git
-- VS Code with the recommended extensions (CMake Tools, clangd, C/C++ for the debugger), optional
+| Scaling with a complexity fit | Before and after |
+| --- | --- |
+| ![CPU time of three sorting algorithms from 64 to 65536 elements, with dashed O(N log N) and O(N²) fits](docs/screenshots/scaling.svg) | ![Percent change in CPU time per benchmark between two runs](docs/screenshots/compare.svg) |
+| **Throughput by block size** | **One size, horizontal bars** |
+| ![Copy throughput in GiB/s of memcpy, memmove and std::copy by block size](docs/screenshots/throughput.svg) | ![CPU time of six algorithms on 4096 integers](docs/screenshots/bar.svg) |
+
+The SVG files use the `auto` theme: they follow the reader's light or dark mode through `prefers-color-scheme`.
+
+## Features
+
+- **Five views.** Bar (grouped by family, by an argument or per run, with standard-deviation error bars), Scaling (time
+  against an argument on log axes, with Google Benchmark's own BigO fit), Throughput/counter (bytes/s, items/s or any
+  user counter), Compare (percent change per benchmark, faster, slower or within a noise threshold) and a sortable
+  Table that copies as Markdown or CSV.
+- **Every Google Benchmark feature** found in the fixtures: ranges, named and captured arguments, templated families,
+  threads, repetitions and aggregates, complexity (BigO/RMS), counters with every flag, labels, errors and skips, and
+  the bare `NaN`/`Infinity` values Google Benchmark writes.
+- **Deterministic SVG**: text measured with the same font as the GUI (Inter, embedded), numbers with fixed precision,
+  stable element order. Two runs write identical bytes, so charts diff cleanly in git.
+- **GUI comforts**: docking layout, drag and drop, recent files, hot reload when a benchmark rewrites its JSON, dark and
+  light themes, "Export view" (SVG or PNG) and "Save view to config" to turn an interactive tweak into a batch entry.
+
+## Command line
+
+```powershell
+gbva                                   # opens the GUI
+gbva results.json other.json           # opens the GUI with these files
+gbva render results.json --view scaling --filter "BM_Sort.*" --x-arg 0 --metric cpu_time --aggregate median `
+     --size 800x450 --theme auto --title "Sorting 8 to 1M ints" --out docs/screenshots/sort.svg
+gbva render before.json after.json --view compare --threshold 3 --out charts/allocator.svg
+gbva batch site-charts.json            # every chart listed in a config
+```
+
+`gbva render --help` lists every option. The output extension chooses the format: `.svg` or `.png` (`--scale 2`
+for a 2× image).
+
+### Batch config
+
+```json
+{
+  "defaults": { "size": [800, 450], "theme": "auto", "background": "transparent", "textAs": "text" },
+  "charts": [
+    { "input": "results/sort.json", "view": "scaling", "filter": "BM_Sort.*", "xArg": 0,
+      "metric": "cpu_time", "out": "docs/screenshots/sort.svg" },
+    { "input": ["results/before.json", "results/after.json"], "view": "compare",
+      "out": "docs/screenshots/allocator.svg" },
+    { "input": "results/memcpy.json", "view": "counter", "metric": "bytes_per_second",
+      "out": "docs/screenshots/memcpy.png", "scale": 2 }
+  ]
+}
+```
+
+Paths are relative to the config file. Each chart may set any key; `defaults` apply to every chart that does not.
+An unknown key is an error, so a typo never falls back to a default silently.
+
+| Key | Values (default first) |
+| --- | --- |
+| `input` | one file, or `[baseline, contender]` for `compare` |
+| `out` | output file, `.svg` or `.png` |
+| `view` | `bar`, `scaling`, `counter`, `compare` |
+| `filter` | regular expression searched in run names |
+| `metric` | `cpu_time`, `real_time`, `bytes_per_second`, `items_per_second`, or a counter name (`counter` view: `bytes_per_second`) |
+| `aggregate` | `mean`, `median`, `repetitions` |
+| `xArg` | argument index on the x axis, or grouping the bars (`0`) |
+| `groupBy` | bars: `family`, `argument`, `none` |
+| `xScale`, `yScale` | `log2` (x) / `linear` (y), `log10` |
+| `style` | `counter` view: `lines`, `bars` |
+| `horizontal`, `bigO`, `errorBars` | `true` or `false` |
+| `threshold` | `compare` view: noise threshold in percent (`5`) |
+| `hiddenFamilies` | list of families to leave out |
+| `title`, `subtitle`, `xTitle`, `yTitle` | text; generated when absent |
+| `legend` | `top-right`, `right`, `bottom`, `none` |
+| `size` | `[width, height]` in pixels (`[800, 450]`) |
+| `theme` | `auto`, `publication`, `light`, `dark` |
+| `background` | `transparent`, `opaque` |
+| `textAs` | `text`, `paths` (glyph outlines: identical without the font installed) |
+| `scale` | PNG pixels per SVG pixel (`1`) |
+
+## GUI
+
+Open files with **File > Open** (Ctrl+O), by dropping them on the window, or from the command line. The Query panel
+edits the chart of the active tab; the Context panel shows the machine and warns about debug builds of Google
+Benchmark and CPU scaling. For **Compare**, mark a baseline (**B**) and a contender (**C**) in the Files panel; the
+first two files are used otherwise. **File > Export view** (Ctrl+E) writes the chart as SVG or PNG with the settings
+at the bottom of the Query panel. Settings, recent files and the window layout are kept in `%LOCALAPPDATA%\gbva`.
 
 ## Build, test and run
 
-From a **Developer PowerShell for Visual Studio** (the presets use the developer environment instead of loading it):
+Prerequisites: Windows with Visual Studio 2022 or 2026 (or its Build Tools) and the workload "Desktop development
+with C++", which brings MSVC, CMake and Ninja; Git. VS Code with the recommended extensions (CMake Tools, clangd,
+C/C++ for the debugger) is optional.
+
+From a **Developer PowerShell for Visual Studio** (the presets use its environment instead of loading one):
 
 ```powershell
 cmake --preset msvc-debug              # configure; dependencies download once into %LOCALAPPDATA%\CPM
@@ -25,31 +110,48 @@ ctest --preset msvc-debug              # run the tests
 .\build\msvc-debug\bin\gbva.exe        # run
 ```
 
-Use `msvc-release` instead of `msvc-debug` for a release build. Add `-DGBVA_ASAN=ON` to the configure command
-(with a separate `-B build\msvc-debug-asan` folder) to build with AddressSanitizer.
+Use `msvc-release` for release builds. Add `-DGBVA_ASAN=ON -B build\msvc-debug-asan` to the configure command for
+AddressSanitizer, `-DGBVA_WARNINGS_AS_ERRORS=ON` for `/WX` as in CI. In VS Code, CMake Tools picks up the presets and
+loads the developer environment itself: build with Ctrl+Shift+B, debug with the configurations in
+`.vscode/launch.json`, and run the tasks "run tests", "regenerate fixtures" and "render website images".
 
-In VS Code, CMake Tools picks up the presets and loads the developer environment itself: select a preset, then
-build with `Ctrl+Shift+B` and debug with the configurations in `.vscode/launch.json`.
+Golden SVG tests compare charts with `tests/golden/*.svg` byte for byte. After an intended change, set
+`GBVA_UPDATE_GOLDEN=1`, run the tests, and review the diff of the golden files before committing.
 
 ## Test fixtures
 
 `tests/fixtures/*.json` are real Google Benchmark outputs, committed so the tests never depend on timing. Each comes
-from one program in [samples/](samples/), and together they cover every feature of the JSON format the parser must
-handle (argument forms, threads, repetitions and aggregates, complexity, counters, skips and errors).
-To regenerate them (about 30 seconds), run the VS Code task "regenerate fixtures", or:
+from a program in [samples/](samples/); together they cover every feature of the JSON format the parser handles, and
+`compare_before.json`/`compare_after.json` differ in known ways for the Compare view. To regenerate them (about 30
+seconds), run the VS Code task "regenerate fixtures", or:
 
 ```powershell
 cmake --preset msvc-fixtures
 cmake --build --preset msvc-fixtures   # builds samples/ and rewrites tests/fixtures/*.json
 ```
 
-The host name and the local path of the executable are replaced before the files are written.
-`FixtureCoverageTest` checks that each feature is still present after a regeneration.
+The host name and the local path of the executable are replaced before the files are written. Regenerated fixtures
+change the timings, so regenerate the golden SVGs and the README images (`gbva batch site-charts.json`) afterwards.
+
+## Project layout
+
+| Folder | Contents |
+| --- | --- |
+| `src/core` | `gbva_core`: model, JSON and run-name parsing, units, queries, comparisons; no UI |
+| `src/chart` | `gbva_chart`: `ChartSpec`, builders, ticks, layout, text metrics, SVG writer; no ImGui or OpenGL |
+| `src/views` | `gbva_views`: the ImPlot renderer and the run table |
+| `src/platform` | `gbva_platform`: window, OpenGL, offscreen framebuffer, PNG, dialogs; the only Win32 code |
+| `src/cli` | `gbva_cli`: render jobs, batch config, PNG rendering |
+| `src/app` | the GUI shell |
+| `samples`, `tests` | fixture programs; GoogleTest suite, fixtures and golden SVGs |
+
+The plan is in [docs/PLAN.md](docs/PLAN.md) and every choice it left open is in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Dependencies
 
 All fetched at configure time through [CPM.cmake](https://github.com/cpm-cmake/CPM.cmake), pinned in
-[cmake/Dependencies.cmake](cmake/Dependencies.cmake). Nothing third-party is committed.
+[cmake/Dependencies.cmake](cmake/Dependencies.cmake). The only third-party file in the repository is the Inter font,
+in `assets/fonts/` with its licence.
 
 | Library | Version |
 | --- | --- |
@@ -64,6 +166,7 @@ All fetched at configure time through [CPM.cmake](https://github.com/cpm-cmake/C
 | tl-expected | 1.3.1 |
 | stb (no releases) | commit `6b5799b` (2026-11-19) |
 | Google Benchmark (only with `GBVA_BUILD_SAMPLES`) | 1.10.0 |
+| Inter font (SIL Open Font License 1.1) | 4.1 |
 
 ## License
 

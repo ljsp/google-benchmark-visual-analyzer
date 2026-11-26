@@ -3,6 +3,7 @@
 #include "app/Export.hpp"
 #include "app/Panels.hpp"
 #include "platform/FileDialog.hpp"
+#include "platform/Shell.hpp"
 #include "platform/Window.hpp"
 
 #include <imgui_internal.h>
@@ -67,6 +68,7 @@ void RunMainLoop(platform::Window& window, AppState& state)
         {
             OpenFile(state, dropped_path);
         }
+        ReloadChangedFiles(state);
 
         platform::Window::BeginFrame();
         DrawFrame(state);
@@ -84,8 +86,12 @@ void RunMainLoop(platform::Window& window, AppState& state)
 
 int RunGui(std::span<const std::filesystem::path> initial_files)
 {
-    const auto window =
-        platform::Window::Create({initial_window_width, initial_window_height, std::string(window_title)});
+    // imgui.ini and gbva.ini live in the per-user settings folder, not in whatever folder gbva starts from.
+    const auto settings_directory = platform::SettingsDirectory();
+    const std::filesystem::path imgui_ini_path =
+        settings_directory ? *settings_directory / "imgui.ini" : std::filesystem::path();
+    const auto window = platform::Window::Create(
+        {initial_window_width, initial_window_height, std::string(window_title), imgui_ini_path});
     if (!window)
     {
         std::cerr << std::format("gbva: {}\n", window.error());
@@ -93,6 +99,14 @@ int RunGui(std::span<const std::filesystem::path> initial_files)
     }
 
     AppState state;
+    if (settings_directory)
+    {
+        LoadUserSettings(state, *settings_directory / "gbva.ini");
+    }
+    else
+    {
+        Log(state, LogLevel::Warning, std::format("Settings are not saved: {}", settings_directory.error()));
+    }
     for (const std::filesystem::path& file_path : initial_files)
     {
         OpenFile(state, file_path);

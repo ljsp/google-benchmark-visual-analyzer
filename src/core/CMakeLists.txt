@@ -6,6 +6,7 @@ add_library(gbva_core STATIC
     Paths.cpp
     Query.cpp
     RunTable.cpp
+    UserSettings.cpp
     Units.cpp
 )
 gbva_set_project_options(gbva_core)

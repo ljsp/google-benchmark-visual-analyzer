@@ -27,7 +27,7 @@ void DrawChartTab(AppState& state, ViewTab tab, ChartViewState& chart_view)
         return;
     }
     const bool has_changed = !chart_view.displayed_spec || *chart_view.displayed_spec != *spec;
-    views::DrawChart(*spec, chart::GetTheme(chart::ThemeKind::Dark), ImVec2(-1.0F, -1.0F), has_changed);
+    views::DrawChart(*spec, chart::GetTheme(state.gui_theme), ImVec2(-1.0F, -1.0F), has_changed);
     if (has_changed)
         chart_view.displayed_spec = *spec;
 }

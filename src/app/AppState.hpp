@@ -4,9 +4,11 @@
 #include "chart/SvgWriter.hpp"
 #include "core/Model.hpp"
 #include "core/RunTable.hpp"
+#include "core/UserSettings.hpp"
 #include "views/TableView.hpp"
 
 #include <array>
+#include <chrono>
 #include <cstddef>
 #include <filesystem>
 #include <optional>
@@ -77,6 +79,10 @@ struct AppState
     ViewTab active_view = ViewTab::Table;
     std::array<ChartViewState, chart_view_count> chart_views = MakeDefaultChartViews();
     ExportSettings export_settings;
+    UserSettings user_settings;
+    std::filesystem::path user_settings_path; // empty: settings are not saved
+    chart::ThemeKind gui_theme = chart::ThemeKind::Dark;
+    std::chrono::steady_clock::time_point last_reload_check;
     std::vector<LogEntry> log;
     bool is_open_dialog_requested = false;
     bool is_export_requested = false;
@@ -111,4 +117,14 @@ Expected<chart::ChartSpec, std::string> BuildViewChart(AppState& state, ViewTab 
 
 // The files a chart tab reads, for "Save view to config".
 std::vector<std::filesystem::path> ViewInputs(AppState& state, ViewTab tab);
+
+// Reads gbva.ini from the settings folder and applies the GUI theme it names.
+void LoadUserSettings(AppState& state, const std::filesystem::path& settings_path);
+void SaveUserSettings(AppState& state);
+
+// Switches the Dear ImGui and ImPlot colours and the chart theme of the GUI (dark or light).
+void ApplyGuiTheme(AppState& state, chart::ThemeKind theme);
+
+// Hot reload: re-parses open files whose modification time changed, at most twice a second.
+void ReloadChangedFiles(AppState& state);
 }
