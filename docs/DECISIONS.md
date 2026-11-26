@@ -40,3 +40,15 @@ Choices not covered by [PLAN.md](PLAN.md), one line of reasoning each.
 - A plain skip is `skipped` + `skip_message`; an error is `error_occurred` + `error_message`; both still have `iterations: 0` and zero times.
 - On Windows the context omits `cpu_scaling_enabled` and `aslr_enabled`, and `load_avg` is an empty array; it adds `library_version` and `json_schema_version`.
 - Numbers are written in scientific notation (`9.31e+01`); counters appear in alphabetical order.
+
+## M2
+
+- **The model extends the plan's sketch** with what the fixtures showed: `real_time_ratio`/`cpu_time_ratio` for percentage aggregates (cv), BigO coefficients, `rms_ratio`, `error_occurred` next to `skipped`, name modifiers, and custom context entries.
+- **`Argument::value` is optional**: a `BENCHMARK_CAPTURE` segment such as `short_text` is an argument without a number.
+- **Bare `NaN`/`Infinity` tokens are quoted before parsing** and read back as non-finite doubles, so one such counter never rejects the file; queries leave non-finite values out of charts.
+- **Two exception boundaries**: `ParseJson` catches nlohmann/json exceptions, and the name filter catches `std::regex_error`, because `std::regex` has no non-throwing way to report an invalid pattern.
+- **A run with no name or an unknown time unit is skipped with a warning**; only text that is not a Google Benchmark JSON object at all is an error.
+- **Mean and Median fall back to the iteration run** when an instance has no aggregates, so every file shows something with the default query; skipped runs, BigO/RMS entries and other aggregates are never selected.
+- **Byte rates use binary prefixes (KiB/s, MiB/s, GiB/s)**, matching Google Benchmark, which counts `bytes_per_second` in base 1024.
+- **Paths are converted to and from UTF-8 explicitly** (`core/Paths.hpp`), because `path::string()` throws on Windows for characters outside the ANSI code page.
+- **`bugprone-exception-escape` and `performance-enum-size` are disabled** in `.clang-tidy`: they flag every plain struct holding a `std::string` and every small enum.

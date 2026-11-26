@@ -1,13 +1,12 @@
 // Checks that every Google Benchmark feature the samples were written for appears in the committed fixtures,
 // so a regenerated fixture cannot silently lose one. The text is searched directly because the files are not
 // always valid JSON: Google Benchmark writes non-finite values as bare Infinity or NaN tokens.
+#include "TestSupport.hpp"
+
 #include <gtest/gtest.h>
 
 #include <array>
-#include <filesystem>
-#include <fstream>
 #include <regex>
-#include <sstream>
 #include <string>
 #include <string_view>
 
@@ -62,15 +61,6 @@ constexpr auto fixture_features = std::to_array<FixtureFeature>({
     {"SanitizedHostName", "edge_cases.json", R"("host_name": "fixture-host")"},
 });
 
-std::string ReadFixture(std::string_view fixture_file_name)
-{
-    const std::filesystem::path fixture_directory = GBVA_FIXTURE_DIR;
-    const std::ifstream fixture_file(fixture_directory / fixture_file_name, std::ios::binary);
-    std::ostringstream fixture_text;
-    fixture_text << fixture_file.rdbuf();
-    return fixture_text.str();
-}
-
 class FixtureCoverageTest : public testing::TestWithParam<FixtureFeature>
 {
 };
@@ -78,7 +68,7 @@ class FixtureCoverageTest : public testing::TestWithParam<FixtureFeature>
 TEST_P(FixtureCoverageTest, FeatureAppearsInFixture)
 {
     const FixtureFeature& feature = GetParam();
-    const std::string fixture_text = ReadFixture(feature.fixture_file_name);
+    const std::string fixture_text = ReadTextFile(FixturePath(feature.fixture_file_name));
     ASSERT_FALSE(fixture_text.empty()) << "missing or empty fixture: " << feature.fixture_file_name;
 
     const std::regex feature_pattern{std::string(feature.pattern)};

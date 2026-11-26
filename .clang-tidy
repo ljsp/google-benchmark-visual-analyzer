@@ -6,6 +6,8 @@ Checks: >
   performance-*,
   readability-*,
   -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape,
+  -performance-enum-size,
   -modernize-use-trailing-return-type,
   -modernize-use-nodiscard,
   -modernize-use-designated-initializers,
