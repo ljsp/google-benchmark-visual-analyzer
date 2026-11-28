@@ -83,7 +83,11 @@ std::optional<Series> MakeFitSeries(const BenchmarkFile& file, const Series& dat
 Point MakeScalingPoint(const BenchmarkFile& file, const BenchmarkRun& run, double x, const ChartRequest& request,
                        double divisor)
 {
-    Point point{x, MetricValue(run, request.query.metric).value_or(0.0) / divisor, {}, {}};
+    Point point;
+    point.x = x;
+    point.y = MetricValue(run, request.query.metric).value_or(0.0) / divisor;
+    point.benchmark_name = run.name;
+    point.details = detail::DescribeRunDetails(file, run, request.query.metric);
     if (!request.options.show_error_bars)
         return point;
     const std::optional<double> standard_deviation = FindStandardDeviation(file, run, request.query.metric);

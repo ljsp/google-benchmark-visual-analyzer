@@ -49,6 +49,29 @@ std::optional<BarHit> FindBarAt(const ChartSpec& spec, double category_position)
     return std::nullopt;
 }
 
+const Point* FindMarkerNear(const ChartSpec& spec, PixelPosition pointer, double max_distance,
+                            const PixelMapping& to_pixel)
+{
+    const Point* nearest_point = nullptr;
+    double nearest_distance = max_distance;
+    for (const Series& series : spec.series)
+    {
+        if (series.kind != SeriesKind::LineWithMarkers)
+            continue;
+        for (const Point& point : series.points)
+        {
+            const PixelPosition pixel = to_pixel(point);
+            const double distance = std::hypot(pixel.x - pointer.x, pixel.y - pointer.y);
+            if (distance <= nearest_distance)
+            {
+                nearest_point = &point;
+                nearest_distance = distance;
+            }
+        }
+    }
+    return nearest_point;
+}
+
 double ValueLabelAnchor(const Point& point)
 {
     if (point.y < 0.0)

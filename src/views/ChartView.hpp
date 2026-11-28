@@ -16,6 +16,6 @@ namespace gbva::views
 {
 // Draws a ChartSpec with ImPlot in the current ImGui window, in the same colours as the SVG writer.
 // A size of (-1, -1) fills the remaining space; fit_axes refits the view, for chart_fit_frame_count frames
-// after the chart changed. The details of the bar under the pointer show in a tooltip.
+// after the chart changed. The details of the bar or the marker under the pointer show in a tooltip.
 void DrawChart(const chart::ChartSpec& spec, const chart::Theme& theme, ImVec2 size, bool fit_axes);
 }

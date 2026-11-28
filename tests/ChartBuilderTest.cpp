@@ -123,6 +123,60 @@ TEST(ChartBuilderTest, FindsTheBarUnderThePointerAcrossItsWholeSlot)
     EXPECT_FALSE(chart::FindBarAt(*spec, point.x + between_categories).has_value());
 }
 
+TEST(ChartBuilderTest, DescribesTheRunOfEachScalingMarker)
+{
+    const BenchmarkFile file = LoadFixture("scaling.json");
+    const auto spec = chart::BuildChart(file, MakeRequest(chart::ChartKind::Scaling, "cpu_time"));
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    ASSERT_GT(CountDashedSeries(*spec), 0U);
+
+    for (const chart::Series& series : spec->series)
+    {
+        for (const chart::Point& point : series.points)
+        {
+            if (series.is_dashed)
+            {
+                EXPECT_TRUE(point.benchmark_name.empty());
+                continue;
+            }
+            const BenchmarkRun* run = FindRunByName(file, point.benchmark_name);
+            ASSERT_NE(run, nullptr) << point.benchmark_name;
+            EXPECT_EQ(ArgumentValue(*run, 0), point.x);
+            ASSERT_FALSE(point.details.empty());
+            EXPECT_EQ(point.details.front().name, "CPU time");
+            EXPECT_EQ(point.details.front().value, FormatDuration(run->cpu_time_nanoseconds));
+        }
+    }
+}
+
+TEST(ChartBuilderTest, FindsTheMarkerNearestToThePointer)
+{
+    const auto spec = chart::BuildChart(LoadFixture("scaling.json"),
+                                        MakeRequest(chart::ChartKind::Scaling, "cpu_time", "^BM_StdSort/"));
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    ASSERT_EQ(spec->series.size(), 2U);
+    const chart::Series& data_series = spec->series[0];
+    const chart::Series& fit_series = spec->series[1];
+    ASSERT_GT(data_series.points.size(), 1U);
+    ASSERT_TRUE(fit_series.is_dashed);
+    ASSERT_GT(fit_series.points.size(), 1U);
+    // Data coordinates as pixels: the arguments 64, 256, 1024... lie far apart.
+    const chart::PixelMapping to_pixel = [](const chart::Point& point)
+    { return chart::PixelPosition{point.x, point.y}; };
+    constexpr double pointer_offset = 3.0;
+    constexpr double wide_distance = 5.0;
+    constexpr double narrow_distance = 2.0;
+    constexpr double tiny_distance = 1.0;
+
+    const chart::Point& marker = data_series.points[1];
+    const chart::PixelPosition pointer{marker.x + pointer_offset, marker.y};
+    EXPECT_EQ(chart::FindMarkerNear(*spec, pointer, wide_distance, to_pixel), &marker);
+    EXPECT_EQ(chart::FindMarkerNear(*spec, pointer, narrow_distance, to_pixel), nullptr);
+    // The second sample of the fitted curve lies between the first two markers.
+    const chart::Point& fit_sample = fit_series.points[1];
+    EXPECT_EQ(chart::FindMarkerNear(*spec, {fit_sample.x, fit_sample.y}, tiny_distance, to_pixel), nullptr);
+}
+
 TEST(ChartBuilderTest, AnchorsValueLabelsPastTheErrorBar)
 {
     constexpr double value = 10.0;

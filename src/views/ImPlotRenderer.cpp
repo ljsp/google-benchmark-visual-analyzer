@@ -26,6 +26,8 @@ constexpr float font_sizes_per_log_tick = 5.0F;
 constexpr float value_label_gap_font_sizes = 0.3F;
 constexpr float value_label_edge_margin_font_sizes = 0.8F;
 constexpr float hover_band_alpha = 0.12F;
+constexpr float marker_hover_distance_font_sizes = 0.8F;
+constexpr float hovered_marker_ring_ratio = 2.0F;
 
 // Few enough power-of-two ticks that their labels never touch, whatever the plot width.
 std::size_t LogTickLimit()
@@ -296,13 +298,13 @@ void HighlightBarSlot(const chart::BarHit& hit, bool is_horizontal, const chart:
     ImPlot::PopPlotClipRect();
 }
 
-void DrawBarDetails(const chart::Point& point)
+void DrawPointDetails(const chart::Point& point)
 {
     if (point.benchmark_name.empty() || !ImGui::BeginTooltip())
         return;
     ImGui::TextUnformatted(point.benchmark_name.c_str());
     ImGui::Separator();
-    if (ImGui::BeginTable("bar_details", 2, ImGuiTableFlags_SizingFixedFit))
+    if (ImGui::BeginTable("point_details", 2, ImGuiTableFlags_SizingFixedFit))
     {
         for (const chart::Detail& detail : point.details)
         {
@@ -327,7 +329,30 @@ void DrawHoveredBar(const chart::ChartSpec& spec, const chart::Theme& theme)
     if (!hit)
         return;
     HighlightBarSlot(*hit, spec.horizontal_bars, theme);
-    DrawBarDetails(*hit->point);
+    DrawPointDetails(*hit->point);
+}
+
+// A ring around the marker nearest to the pointer, over the lines, and its details in a tooltip.
+void DrawHoveredMarker(const chart::ChartSpec& spec, const chart::Theme& theme)
+{
+    if (!ImPlot::IsPlotHovered())
+        return;
+    const auto to_pixel = [](const chart::Point& point)
+    {
+        const ImVec2 pixel = ImPlot::PlotToPixels(point.x, point.y);
+        return chart::PixelPosition{pixel.x, pixel.y};
+    };
+    const ImVec2 pointer = ImGui::GetMousePos();
+    const chart::Point* point = chart::FindMarkerNear(
+        spec, {pointer.x, pointer.y}, ImGui::GetFontSize() * marker_hover_distance_font_sizes, to_pixel);
+    if (point == nullptr)
+        return;
+    ImPlot::PushPlotClipRect();
+    ImPlot::GetPlotDrawList()->AddCircle(ImPlot::PlotToPixels(point->x, point->y),
+                                         theme.marker_radius * hovered_marker_ring_ratio,
+                                         ImGui::GetColorU32(ToImVec4(theme.text)), 0, theme.line_width);
+    ImPlot::PopPlotClipRect();
+    DrawPointDetails(*point);
 }
 
 void DrawLine(const chart::Series& series, const chart::Theme& theme)
@@ -430,8 +455,9 @@ void DrawChart(const chart::ChartSpec& spec, const chart::Theme& theme, ImVec2 s
 
     SetupAxes(spec, fit_axes, plot_length);
     SetupLegend(spec.legend_position);
-    DrawHoveredBar(spec, theme);
+    DrawHoveredBar(spec, theme); // under the bars
     DrawSeries(spec, theme);
+    DrawHoveredMarker(spec, theme); // over the lines
     plot_length_memory.Store();
     ImPlot::EndPlot();
 }

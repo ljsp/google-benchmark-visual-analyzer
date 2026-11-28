@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -42,7 +43,7 @@ struct Point
     std::optional<double> error_low;  // distance below y
     std::optional<double> error_high; // distance above y
     std::string value_label;          // written at the end of a bar when the chart shows value labels
-    std::string benchmark_name;       // heads the details; bars only
+    std::string benchmark_name;       // heads the details; bars and markers, not fitted curves
     std::vector<Detail> details;
 
     bool operator==(const Point&) const = default;
@@ -124,6 +125,20 @@ struct BarHit
 };
 
 std::optional<BarHit> FindBarAt(const ChartSpec& spec, double category_position);
+
+struct PixelPosition
+{
+    double x = 0.0;
+    double y = 0.0;
+};
+
+// Where a renderer draws a point, so that hovering is measured in pixels whatever the axis scales.
+using PixelMapping = std::function<PixelPosition(const Point&)>;
+
+// The marker of a line series nearest to the pointer, or null when none lies within max_distance pixels.
+// Fitted curves have no markers and are never found.
+const Point* FindMarkerNear(const ChartSpec& spec, PixelPosition pointer, double max_distance,
+                            const PixelMapping& to_pixel);
 
 // Where a value label starts: past the error bar when there is one, on the side the bar grows towards.
 double ValueLabelAnchor(const Point& point);
