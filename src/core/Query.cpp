@@ -146,6 +146,23 @@ std::string DescribeMetric(const Metric& metric)
     return {};
 }
 
+std::string FormatMetricValue(const Metric& metric, double value)
+{
+    switch (metric.kind)
+    {
+        case MetricKind::RealTime:
+        case MetricKind::CpuTime:
+            return FormatDuration(value);
+        case MetricKind::BytesPerSecond:
+            return FormatByteRate(value);
+        case MetricKind::ItemsPerSecond:
+            return FormatDecimal(value, "items/s");
+        case MetricKind::Counter:
+            return FormatDecimal(value, "");
+    }
+    return FormatNumber(value);
+}
+
 Metric ParseMetric(std::string_view metric_key)
 {
     if (metric_key == "real_time")

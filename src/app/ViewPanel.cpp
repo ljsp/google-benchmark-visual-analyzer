@@ -26,10 +26,15 @@ void DrawChartTab(AppState& state, ViewTab tab, ChartViewState& chart_view)
         chart_view.displayed_spec.reset();
         return;
     }
-    const bool has_changed = !chart_view.displayed_spec || *chart_view.displayed_spec != *spec;
-    views::DrawChart(*spec, chart::GetTheme(state.gui_theme), ImVec2(-1.0F, -1.0F), has_changed);
-    if (has_changed)
+    if (!chart_view.displayed_spec || *chart_view.displayed_spec != *spec)
+    {
         chart_view.displayed_spec = *spec;
+        chart_view.remaining_fit_frames = constants::chart_fit_frame_count;
+    }
+    const bool fit_axes = chart_view.remaining_fit_frames > 0;
+    views::DrawChart(*spec, chart::GetTheme(state.gui_theme), ImVec2(-1.0F, -1.0F), fit_axes);
+    if (fit_axes)
+        --chart_view.remaining_fit_frames;
 }
 
 void DrawTab(AppState& state, LoadedFile& file, ViewTab tab)

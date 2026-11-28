@@ -412,6 +412,49 @@ void WriteSeries(SvgDocument& document, const ChartSpec& spec, const ChartLayout
     document.CloseElement("g");
 }
 
+void WriteValueLabel(SvgDocument& document, const Point& point, double center, double end, bool is_horizontal,
+                     const TextStyle& style, const FontMetrics& font)
+{
+    const bool is_negative = point.y < 0.0;
+    if (is_horizontal)
+    {
+        const double x = is_negative ? end - value_label_gap : end + value_label_gap;
+        document.Text(point.value_label, x, center + CenterOffset(font, style.font_size),
+                      is_negative ? TextAnchor::End : TextAnchor::Start, style);
+        return;
+    }
+    const double baseline_y =
+        is_negative ? end + value_label_gap + font.Ascent(style.font_size) : end - value_label_gap;
+    document.Text(point.value_label, center, baseline_y, TextAnchor::Middle, style);
+}
+
+// Outside the clipped plot group: the layout keeps the labels inside the plot, and a label is never cut.
+void WriteValueLabels(SvgDocument& document, const ChartSpec& spec, const ChartLayout& layout, const Theme& theme,
+                      const FontMetrics& font)
+{
+    if (!spec.shows_value_labels || CountBarSeries(spec) == 0)
+        return;
+    const bool is_horizontal = spec.horizontal_bars;
+    const AxisMap& category_map = is_horizontal ? layout.left_axis.map : layout.bottom_axis.map;
+    const AxisMap& value_map = is_horizontal ? layout.bottom_axis.map : layout.left_axis.map;
+    const TextStyle label_style{theme.tick_font_size, "gbva-tick gbva-text"};
+    document.OpenElement(R"(g class="gbva-values")");
+    std::size_t bar_series_index = 0;
+    for (const Series& series : spec.series)
+    {
+        if (series.kind != SeriesKind::Bars)
+            continue;
+        const BarSlot slot = BarSlotForSeries(spec, bar_series_index);
+        ++bar_series_index;
+        for (const Point& point : series.points)
+        {
+            WriteValueLabel(document, point, category_map.ToPixel(point.x + slot.offset),
+                            value_map.ToPixel(ValueLabelAnchor(point)), is_horizontal, label_style, font);
+        }
+    }
+    document.CloseElement("g");
+}
+
 void WriteAxisLines(SvgDocument& document, const ChartLayout& layout)
 {
     const Rect& plot = layout.plot_area;
@@ -550,6 +593,7 @@ std::string WriteSvg(const ChartSpec& spec, const SvgOptions& options)
     }
     WriteGrid(document, layout);
     WriteSeries(document, spec, layout, theme, id);
+    WriteValueLabels(document, spec, layout, theme, font);
     WriteAxisLines(document, layout);
     WriteTickLabels(document, layout, theme, font);
     WriteAxisTitles(document, layout, theme, font);

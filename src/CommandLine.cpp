@@ -25,6 +25,7 @@ struct RenderArguments
     bool is_horizontal = false;
     bool hides_big_o = false;
     bool hides_error_bars = false;
+    bool shows_value_labels = false;
 };
 
 void AddQueryOptions(CLI::App& render_command, cli::ChartEntry& entry)
@@ -56,6 +57,7 @@ void AddChartOptions(CLI::App& render_command, RenderArguments& arguments)
     render_command.add_flag("--horizontal", arguments.is_horizontal, "horizontal bars");
     render_command.add_flag("--no-big-o", arguments.hides_big_o, "scaling view: no complexity fit");
     render_command.add_flag("--no-error-bars", arguments.hides_error_bars, "no stddev error bars");
+    render_command.add_flag("--value-labels", arguments.shows_value_labels, "bars: write each value past its bar");
 }
 
 void AddImageOptions(CLI::App& render_command, RenderArguments& arguments)
@@ -78,6 +80,8 @@ Expected<cli::ChartEntry, std::string> CompleteEntry(const RenderArguments& argu
         entry.big_o = false;
     if (arguments.hides_error_bars)
         entry.error_bars = false;
+    if (arguments.shows_value_labels)
+        entry.value_labels = true;
     if (!arguments.size_text.empty())
     {
         const auto size = cli::ParseImageSize(arguments.size_text);

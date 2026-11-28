@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="gbva-chart" viewBox="0 0 800 450" width="800" height="450" role="img" aria-labelledby="gbva-d3e1d290-title gbva-d3e1d290-desc">
+  <title id="gbva-d3e1d290-title">Sorting and searching 4096 ints</title>
+  <desc id="gbva-d3e1d290-desc">CPU time (ms) by Benchmark. Release build, 20 CPUs</desc>
+  <style>
+    .gbva-chart text{font-family:Inter, 'Segoe UI', sans-serif}
+    .gbva-title{font-size:18px}
+    .gbva-subtitle{font-size:13px}
+    .gbva-label{font-size:13px}
+    .gbva-tick{font-size:12px}
+    .gbva-grid,.gbva-axis{stroke-width:1;fill:none}
+    .gbva-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+    .gbva-fit{stroke-dasharray:6 4;opacity:0.85}
+    .gbva-error{fill:none;stroke-width:1.25;opacity:0.75}
+    .gbva-legend-box{fill-opacity:0.85;stroke-width:1}
+    .gbva-background{fill:#ffffff}
+    .gbva-text{fill:#1f2328}
+    .gbva-muted{fill:#59636e}
+    .gbva-grid{stroke:#e1e4e8}
+    .gbva-axis{stroke:#6e7781}
+    .gbva-error{stroke:#1f2328}
+    .gbva-legend-box{fill:#ffffff;stroke:#e1e4e8}
+    .gbva-fill-0{fill:#0072b2}
+    .gbva-stroke-0{stroke:#0072b2}
+    .gbva-fill-1{fill:#e69f00}
+    .gbva-stroke-1{stroke:#e69f00}
+    .gbva-fill-2{fill:#009e73}
+    .gbva-stroke-2{stroke:#009e73}
+    .gbva-fill-3{fill:#d55e00}
+    .gbva-stroke-3{stroke:#d55e00}
+    .gbva-fill-4{fill:#56b4e9}
+    .gbva-stroke-4{stroke:#56b4e9}
+    .gbva-fill-5{fill:#cc79a7}
+    .gbva-stroke-5{stroke:#cc79a7}
+    .gbva-fill-6{fill:#999999}
+    .gbva-stroke-6{stroke:#999999}
+    .gbva-fill-7{fill:#b8a400}
+    .gbva-stroke-7{stroke:#b8a400}
+    .gbva-fill-faster{fill:#0072b2}
+    .gbva-stroke-faster{stroke:#0072b2}
+    .gbva-fill-slower{fill:#d55e00}
+    .gbva-stroke-slower{stroke:#d55e00}
+    .gbva-fill-unchanged{fill:#999999}
+    .gbva-stroke-unchanged{stroke:#999999}
+  </style>
+  <defs>
+    <clipPath id="gbva-d3e1d290-plot">
+      <rect x="150.95" y="75.51" width="625.17" height="311.24"/>
+    </clipPath>
+  </defs>
+  <rect class="gbva-background" width="800" height="450"/>
+  <path class="gbva-grid" d="M150.95 75.51V386.75M220.41 75.51V386.75M289.87 75.51V386.75M359.34 75.51V386.75M428.8 75.51V386.75M498.26 75.51V386.75M567.73 75.51V386.75M637.19 75.51V386.75M706.66 75.51V386.75M776.12 75.51V386.75"/>
+  <g clip-path="url(#gbva-d3e1d290-plot)">
+    <g class="gbva-fill-0">
+      <rect x="150.95" y="80.7" width="48.24" height="41.5"/>
+      <rect x="150.95" y="132.57" width="42.4" height="41.5"/>
+      <rect x="150.95" y="184.44" width="542.68" height="41.5"/>
+      <rect x="150.95" y="236.32" width="0.07" height="41.5"/>
+      <rect x="150.95" y="288.19" width="0" height="41.5"/>
+      <rect x="150.95" y="340.06" width="4.85" height="41.5"/>
+    </g>
+  </g>
+  <g class="gbva-values">
+    <text x="203.18" y="105.81" class="gbva-tick gbva-text">0.14</text>
+    <text x="197.34" y="157.68" class="gbva-tick gbva-text">0.12</text>
+    <text x="697.63" y="209.56" class="gbva-tick gbva-text">1.56</text>
+    <text x="155.01" y="261.43" class="gbva-tick gbva-text">1.92e-04</text>
+    <text x="154.95" y="313.31" class="gbva-tick gbva-text">5.23e-06</text>
+    <text x="159.79" y="365.18" class="gbva-tick gbva-text">0.01</text>
+  </g>
+  <path class="gbva-axis" d="M150.95 386.75H776.12M150.95 75.51V386.75M150.95 386.75v5M220.41 386.75v5M289.87 386.75v5M359.34 386.75v5M428.8 386.75v5M498.26 386.75v5M567.73 386.75v5M637.19 386.75v5M706.66 386.75v5M776.12 386.75v5M150.95 101.45h-5M150.95 153.32h-5M150.95 205.19h-5M150.95 257.07h-5M150.95 308.94h-5M150.95 360.81h-5"/>
+  <text x="150.95" y="407.38" class="gbva-tick gbva-muted" text-anchor="middle">0</text>
+  <text x="220.41" y="407.38" class="gbva-tick gbva-muted" text-anchor="middle">0.2</text>
+  <text x="289.87" y="407.38" class="gbva-tick gbva-muted" text-anchor="middle">0.4</text>
+  <text x="359.34" y="407.38" class="gbva-tick gbva-muted" text-anchor="middle">0.6</text>
+  <text x="428.8" y="407.38" class="gbva-tick gbva-muted" text-anchor="middle">0.8</text>
+  <text x="498.26" y="407.38" class="gbva-tick gbva-muted" text-anchor="middle">1.0</text>
+  <text x="567.73" y="407.38" class="gbva-tick gbva-muted" text-anchor="middle">1.2</text>
+  <text x="637.19" y="407.38" class="gbva-tick gbva-muted" text-anchor="middle">1.4</text>
+  <text x="706.66" y="407.38" class="gbva-tick gbva-muted" text-anchor="middle">1.6</text>
+  <text x="776.12" y="407.38" class="gbva-tick gbva-muted" text-anchor="middle">1.8</text>
+  <text x="141.95" y="105.81" class="gbva-tick gbva-muted" text-anchor="end">BM_StdSort</text>
+  <text x="141.95" y="157.68" class="gbva-tick gbva-muted" text-anchor="end">BM_StdStableSort</text>
+  <text x="141.95" y="209.56" class="gbva-tick gbva-muted" text-anchor="end">BM_InsertionSort</text>
+  <text x="141.95" y="261.43" class="gbva-tick gbva-muted" text-anchor="end">BM_LinearSearch</text>
+  <text x="141.95" y="313.31" class="gbva-tick gbva-muted" text-anchor="end">BM_BinarySearch</text>
+  <text x="141.95" y="365.18" class="gbva-tick gbva-muted" text-anchor="end">BM_NthElement</text>
+  <text x="463.53" y="430.86" class="gbva-label gbva-text" text-anchor="middle">CPU time (ms)</text>
+  <text x="23.86" y="235.86" class="gbva-label gbva-text" text-anchor="middle" transform="rotate(-90 23.86 231.13)">Benchmark</text>
+  <text x="16" y="33.44" class="gbva-title gbva-text">Sorting and searching 4096 ints</text>
+  <text x="16" y="54.37" class="gbva-subtitle gbva-muted">Release build, 20 CPUs</text>
+</svg>

@@ -144,6 +144,7 @@ void DrawCompareOptions(chart::ChartOptions& options)
     ImGui::InputDouble("Noise threshold (%)", &options.noise_threshold_percent, 1.0, threshold_fast_step, "%.1f");
     options.noise_threshold_percent = std::max(options.noise_threshold_percent, 0.0);
     ImGui::Checkbox("Horizontal bars", &options.horizontal_bars);
+    ImGui::Checkbox("Value labels", &options.show_value_labels);
     DrawChoiceCombo("Legend", options.legend_position, legend_choices);
     ImGui::TextDisabled("Mark the baseline (B) and contender (C) in the Files panel.");
 }
@@ -171,6 +172,7 @@ void DrawChartOptions(const BenchmarkFile& file, chart::ChartRequest& request)
         if (options.bar_grouping == chart::BarGrouping::Argument)
             DrawArgumentCombo("Grouping argument", file, options.argument_index);
         ImGui::Checkbox("Horizontal bars", &options.horizontal_bars);
+        ImGui::Checkbox("Value labels", &options.show_value_labels);
     }
     else
     {

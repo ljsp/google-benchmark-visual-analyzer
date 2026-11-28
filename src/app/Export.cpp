@@ -36,6 +36,8 @@ void DescribeChartOptions(const chart::ChartRequest& request, cli::ChartEntry& e
         entry.big_o = false;
     if (!options.show_error_bars)
         entry.error_bars = false;
+    if (options.show_value_labels)
+        entry.value_labels = true;
     for (auto [text, field] :
          {std::pair{&options.title, &cli::ChartEntry::title}, std::pair{&options.subtitle, &cli::ChartEntry::subtitle},
           std::pair{&options.x_axis_title, &cli::ChartEntry::x_title},

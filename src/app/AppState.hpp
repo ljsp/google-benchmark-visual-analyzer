@@ -54,6 +54,7 @@ struct ChartViewState
 {
     chart::ChartRequest request;
     std::optional<chart::ChartSpec> displayed_spec;
+    int remaining_fit_frames = 0;
 };
 
 std::array<ChartViewState, chart_view_count> MakeDefaultChartViews();

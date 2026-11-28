@@ -125,6 +125,18 @@ TEST(QueryTest, LabelsInstancesWithoutTheirFamily)
     EXPECT_FALSE(ArgumentValue(*plain_run, 0).has_value());
 }
 
+TEST(QueryTest, FormatsMetricValuesWithTheirUnit)
+{
+    constexpr double nanoseconds = 1250.0;
+    constexpr double rate = 2.5e9;
+
+    EXPECT_EQ(FormatMetricValue(ParseMetric("cpu_time"), nanoseconds), "1.25 µs");
+    EXPECT_EQ(FormatMetricValue(ParseMetric("real_time"), nanoseconds), "1.25 µs");
+    EXPECT_EQ(FormatMetricValue(ParseMetric("bytes_per_second"), rate), FormatByteRate(rate));
+    EXPECT_EQ(FormatMetricValue(ParseMetric("items_per_second"), rate), "2.50 G items/s");
+    EXPECT_EQ(FormatMetricValue(ParseMetric("nodes"), rate), "2.50 G");
+}
+
 TEST(QueryTest, RoundTripsMetricAndAggregateKeys)
 {
     for (const std::string_view metric_key : {"real_time", "cpu_time", "bytes_per_second", "items_per_second", "nodes"})

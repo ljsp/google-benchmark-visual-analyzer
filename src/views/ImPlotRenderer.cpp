@@ -1,5 +1,6 @@
 #include "views/ChartView.hpp"
 
+#include "chart/Layout.hpp"
 #include "chart/Ticks.hpp"
 
 #include <implot.h>
@@ -7,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -21,6 +23,9 @@ constexpr float error_bar_alpha = 0.8F;
 constexpr std::size_t log_tick_maximum = 10;
 constexpr std::size_t log_tick_minimum = 3;
 constexpr float font_sizes_per_log_tick = 5.0F;
+constexpr float value_label_gap_font_sizes = 0.3F;
+constexpr float value_label_edge_margin_font_sizes = 0.8F;
+constexpr float hover_band_alpha = 0.12F;
 
 // Few enough power-of-two ticks that their labels never touch, whatever the plot width.
 std::size_t LogTickLimit()
@@ -105,7 +110,62 @@ void SetupCategoryAxis(ImAxis axis, const chart::Axis& category_axis, bool fit_a
                             fit_axes ? ImPlotCond_Always : ImPlotCond_Once);
 }
 
-void SetupAxes(const chart::ChartSpec& spec, bool fit_axes)
+// The bars and their error bars along the value axis: from zero on a linear axis, positive values on a log axis.
+chart::ValueRange FindBarValueRange(const chart::ChartSpec& spec)
+{
+    const bool is_linear = spec.y_axis.scale == chart::AxisScale::Linear;
+    chart::ValueRange range =
+        is_linear ? chart::ValueRange{0.0, 0.0}
+                  : chart::ValueRange{std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest()};
+    for (const chart::Series& series : spec.series)
+    {
+        for (const chart::Point& point : series.points)
+        {
+            for (const double value : {point.y, chart::ValueLabelAnchor(point)})
+            {
+                if (!is_linear && value <= 0.0)
+                    continue;
+                range.minimum = std::min(range.minimum, value);
+                range.maximum = std::max(range.maximum, value);
+            }
+        }
+    }
+    return range;
+}
+
+// The gap from its bar, the label, and a margin from the edge of the plot.
+float MeasureValueLabelExtent(const chart::ChartSpec& spec)
+{
+    const float gap = ImGui::GetFontSize() * value_label_gap_font_sizes;
+    const float edge_margin = ImGui::GetFontSize() * value_label_edge_margin_font_sizes;
+    if (!spec.horizontal_bars)
+        return gap + ImGui::GetTextLineHeight() + edge_margin;
+    float widest_label = 0.0F;
+    for (const chart::Series& series : spec.series)
+    {
+        for (const chart::Point& point : series.points)
+        {
+            widest_label = std::max(widest_label, ImGui::CalcTextSize(point.value_label.c_str()).x);
+        }
+    }
+    return gap + widest_label + edge_margin;
+}
+
+// As in the SVG layout: the bars, and room for the labels past them, which is a share of the plot length.
+// Without this, the axis fit would convert the labels' pixel sizes with the limits of the frame before.
+void SetupLabelledValueAxis(const chart::ChartSpec& spec, ImAxis value_axis, float plot_length)
+{
+    const chart::ValueRange bar_range = FindBarValueRange(spec);
+    if (bar_range.minimum >= bar_range.maximum)
+        return;
+    const chart::AxisScale scale = spec.y_axis.scale;
+    chart::ValueRange range = chart::AddValueLabelRoom(bar_range, scale, MeasureValueLabelExtent(spec), plot_length);
+    if (scale != chart::AxisScale::Linear)
+        range = chart::NiceRange(range, scale, log_tick_maximum);
+    ImPlot::SetupAxisLimits(value_axis, range.minimum, range.maximum, ImPlotCond_Always);
+}
+
+void SetupAxes(const chart::ChartSpec& spec, bool fit_axes, float plot_length)
 {
     const chart::Axis& drawn_x_axis = spec.horizontal_bars ? spec.y_axis : spec.x_axis;
     const chart::Axis& drawn_y_axis = spec.horizontal_bars ? spec.x_axis : spec.y_axis;
@@ -124,6 +184,8 @@ void SetupAxes(const chart::ChartSpec& spec, bool fit_axes)
         SetupCategoryAxis(spec.horizontal_bars ? ImAxis_Y1 : ImAxis_X1, spec.x_axis, fit_axes);
     }
     SetupScale(value_axis, spec.y_axis, FindDataRange(spec, &chart::Point::y));
+    if (fit_axes && spec.shows_value_labels)
+        SetupLabelledValueAxis(spec, value_axis, plot_length);
 }
 
 void SetupLegend(chart::LegendPosition position)
@@ -173,7 +235,28 @@ void DrawErrorBars(const chart::Series& series, const std::vector<double>& posit
                           static_cast<int>(error_values.size()), error_spec);
 }
 
-void DrawBars(const chart::Series& series, chart::BarSlot slot, bool is_horizontal, const chart::Theme& theme)
+void DrawValueLabels(const chart::Series& series, const std::vector<double>& positions, bool is_horizontal,
+                     const chart::Theme& theme)
+{
+    const float gap = ImGui::GetFontSize() * value_label_gap_font_sizes;
+    ImPlot::PushStyleColor(ImPlotCol_InlayText, ToImVec4(theme.text));
+    for (std::size_t i = 0; i < series.points.size(); ++i)
+    {
+        const chart::Point& point = series.points[i];
+        const ImVec2 text_size = ImGui::CalcTextSize(point.value_label.c_str());
+        const float direction = point.y < 0.0 ? -1.0F : 1.0F;
+        // PlotText centres the text on its anchor; pixel y grows downwards.
+        const ImVec2 offset = is_horizontal ? ImVec2(direction * (text_size.x / 2.0F + gap), 0.0F)
+                                            : ImVec2(0.0F, -direction * (text_size.y / 2.0F + gap));
+        const double anchor = chart::ValueLabelAnchor(point);
+        ImPlot::PlotText(point.value_label.c_str(), is_horizontal ? anchor : positions[i],
+                         is_horizontal ? positions[i] : anchor, offset);
+    }
+    ImPlot::PopStyleColor();
+}
+
+void DrawBars(const chart::Series& series, chart::BarSlot slot, bool is_horizontal, bool shows_value_labels,
+              const chart::Theme& theme)
 {
     std::vector<double> positions;
     std::vector<double> values;
@@ -191,6 +274,60 @@ void DrawBars(const chart::Series& series, chart::BarSlot slot, bool is_horizont
     const double* ys = is_horizontal ? positions.data() : values.data();
     ImPlot::PlotBars(series.name.c_str(), xs, ys, static_cast<int>(values.size()), slot.width, bar_spec);
     DrawErrorBars(series, positions, is_horizontal, ToImVec4(theme.text, error_bar_alpha));
+    if (shows_value_labels)
+        DrawValueLabels(series, positions, is_horizontal, theme);
+}
+
+// A faint band over the whole slot of the hovered bar, under the bars.
+void HighlightBarSlot(const chart::BarHit& hit, bool is_horizontal, const chart::Theme& theme)
+{
+    const ImPlotRect limits = ImPlot::GetPlotLimits();
+    const double slot_start = hit.center - hit.width / 2.0;
+    const double slot_end = hit.center + hit.width / 2.0;
+    const ImVec2 first_corner =
+        is_horizontal ? ImPlot::PlotToPixels(limits.X.Min, slot_start) : ImPlot::PlotToPixels(slot_start, limits.Y.Min);
+    const ImVec2 second_corner =
+        is_horizontal ? ImPlot::PlotToPixels(limits.X.Max, slot_end) : ImPlot::PlotToPixels(slot_end, limits.Y.Max);
+    const ImVec2 top_left(std::min(first_corner.x, second_corner.x), std::min(first_corner.y, second_corner.y));
+    const ImVec2 bottom_right(std::max(first_corner.x, second_corner.x), std::max(first_corner.y, second_corner.y));
+    ImPlot::PushPlotClipRect();
+    ImPlot::GetPlotDrawList()->AddRectFilled(top_left, bottom_right,
+                                             ImGui::GetColorU32(ToImVec4(theme.text, hover_band_alpha)));
+    ImPlot::PopPlotClipRect();
+}
+
+void DrawBarDetails(const chart::Point& point)
+{
+    if (point.benchmark_name.empty() || !ImGui::BeginTooltip())
+        return;
+    ImGui::TextUnformatted(point.benchmark_name.c_str());
+    ImGui::Separator();
+    if (ImGui::BeginTable("bar_details", 2, ImGuiTableFlags_SizingFixedFit))
+    {
+        for (const chart::Detail& detail : point.details)
+        {
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextDisabled("%s", detail.name.c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(detail.value.c_str());
+        }
+        ImGui::EndTable();
+    }
+    ImGui::EndTooltip();
+}
+
+// Never true while rendering a PNG: the offscreen context has no pointer.
+void DrawHoveredBar(const chart::ChartSpec& spec, const chart::Theme& theme)
+{
+    if (!ImPlot::IsPlotHovered())
+        return;
+    const ImPlotPoint pointer = ImPlot::GetPlotMousePos();
+    const std::optional<chart::BarHit> hit = chart::FindBarAt(spec, spec.horizontal_bars ? pointer.y : pointer.x);
+    if (!hit)
+        return;
+    HighlightBarSlot(*hit, spec.horizontal_bars, theme);
+    DrawBarDetails(*hit->point);
 }
 
 void DrawLine(const chart::Series& series, const chart::Theme& theme)
@@ -217,29 +354,16 @@ void DrawLine(const chart::Series& series, const chart::Theme& theme)
     ImPlot::PlotLine(series.name.c_str(), xs.data(), ys.data(), static_cast<int>(xs.size()), line_spec);
     DrawErrorBars(series, xs, false, color);
 }
-}
 
-void DrawChart(const chart::ChartSpec& spec, const chart::Theme& theme, ImVec2 size, bool fit_axes)
+void DrawSeries(const chart::ChartSpec& spec, const chart::Theme& theme)
 {
-    if (!spec.subtitle.empty())
-        ImGui::TextDisabled("%s", spec.subtitle.c_str());
-
-    const ImPlotFlags plot_flags =
-        spec.legend_position == chart::LegendPosition::None ? ImPlotFlags_NoLegend : ImPlotFlags_None;
-    if (fit_axes)
-        ImPlot::SetNextAxesToFit();
-    const std::string plot_id = spec.title + "##chart";
-    if (!ImPlot::BeginPlot(plot_id.c_str(), size, plot_flags))
-        return;
-
-    SetupAxes(spec, fit_axes);
-    SetupLegend(spec.legend_position);
     std::size_t bar_series_index = 0;
     for (const chart::Series& series : spec.series)
     {
         if (series.kind == chart::SeriesKind::Bars)
         {
-            DrawBars(series, chart::BarSlotForSeries(spec, bar_series_index), spec.horizontal_bars, theme);
+            DrawBars(series, chart::BarSlotForSeries(spec, bar_series_index), spec.horizontal_bars,
+                     spec.shows_value_labels, theme);
             ++bar_series_index;
         }
         else
@@ -247,6 +371,68 @@ void DrawChart(const chart::ChartSpec& spec, const chart::Theme& theme, ImVec2 s
             DrawLine(series, theme);
         }
     }
+}
+
+ImPlotFlags ChoosePlotFlags(const chart::ChartSpec& spec)
+{
+    ImPlotFlags plot_flags =
+        spec.legend_position == chart::LegendPosition::None ? ImPlotFlags_NoLegend : ImPlotFlags_None;
+    // The tooltip describes the bar under the pointer; coordinates on a category axis mean nothing.
+    if (!spec.x_axis.categories.empty())
+        plot_flags |= ImPlotFlags_NoMouseText;
+    return plot_flags;
+}
+
+// The length of the plot area along the value axis, kept in Dear ImGui's storage from one frame to the next.
+class PlotLengthMemory
+{
+public:
+    PlotLengthMemory(const std::string& plot_id, bool is_horizontal)
+        : storage(ImGui::GetStateStorage())
+        , storage_id(ImGui::GetID((plot_id + "_value_axis_length").c_str()))
+        , is_horizontal_length(is_horizontal)
+    {
+    }
+
+    // Before the plot was first drawn, the whole region stands for it; the next fitted frame corrects it.
+    float Recall() const
+    {
+        const ImVec2 available_size = ImGui::GetContentRegionAvail();
+        return storage->GetFloat(storage_id, is_horizontal_length ? available_size.x : available_size.y);
+    }
+
+    // Inside the plot, once its setup is done.
+    void Store() const
+    {
+        const ImVec2 plot_size = ImPlot::GetPlotSize();
+        storage->SetFloat(storage_id, is_horizontal_length ? plot_size.x : plot_size.y);
+    }
+
+private:
+    ImGuiStorage* storage;
+    ImGuiID storage_id;
+    bool is_horizontal_length;
+};
+}
+
+void DrawChart(const chart::ChartSpec& spec, const chart::Theme& theme, ImVec2 size, bool fit_axes)
+{
+    if (!spec.subtitle.empty())
+        ImGui::TextDisabled("%s", spec.subtitle.c_str());
+
+    if (fit_axes)
+        ImPlot::SetNextAxesToFit();
+    const std::string plot_id = spec.title + "##chart";
+    const PlotLengthMemory plot_length_memory(plot_id, spec.horizontal_bars);
+    const float plot_length = plot_length_memory.Recall();
+    if (!ImPlot::BeginPlot(plot_id.c_str(), size, ChoosePlotFlags(spec)))
+        return;
+
+    SetupAxes(spec, fit_axes, plot_length);
+    SetupLegend(spec.legend_position);
+    DrawHoveredBar(spec, theme);
+    DrawSeries(spec, theme);
+    plot_length_memory.Store();
     ImPlot::EndPlot();
 }
 }

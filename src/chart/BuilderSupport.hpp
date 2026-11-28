@@ -35,4 +35,8 @@ std::string DescribeContext(const BenchmarkFile& file, std::span<const Benchmark
 
 // Applies the user's titles and the legend rule (no legend for a single series).
 void ApplyTitles(const ChartOptions& options, ChartSpec& spec);
+
+// What the details of a bar list about its run: the charted metric first, then the other measurements,
+// how the run was repeated, and its label.
+std::vector<Detail> DescribeRunDetails(const BenchmarkFile& file, const BenchmarkRun& run, const Metric& metric);
 }

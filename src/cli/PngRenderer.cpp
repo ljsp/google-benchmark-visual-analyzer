@@ -194,7 +194,7 @@ Expected<void, std::string> RenderPng(const chart::ChartSpec& spec, const PngOpt
     const ImVec4 clear_color = ToImVec4(theme.background, background_alpha);
     for (int frame = 0; frame < settle_frame_count; ++frame)
     {
-        DrawChartFrame(spec, scaled_theme, frame == 0);
+        DrawChartFrame(spec, scaled_theme, frame < constants::chart_fit_frame_count);
         (*target)->Clear(clear_color.x, clear_color.y, clear_color.z, clear_color.w);
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     }

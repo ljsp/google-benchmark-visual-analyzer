@@ -1,6 +1,7 @@
 #include "chart/ChartSpec.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace gbva::chart
 {
@@ -27,6 +28,32 @@ BarSlot BarSlotForSeries(const ChartSpec& spec, std::size_t bar_series_index)
     if (spec.bars_share_slot)
         return ComputeBarSlot(0, 1);
     return ComputeBarSlot(bar_series_index, CountBarSeries(spec));
+}
+
+std::optional<BarHit> FindBarAt(const ChartSpec& spec, double category_position)
+{
+    std::size_t bar_series_index = 0;
+    for (const Series& series : spec.series)
+    {
+        if (series.kind != SeriesKind::Bars)
+            continue;
+        const BarSlot slot = BarSlotForSeries(spec, bar_series_index);
+        ++bar_series_index;
+        for (const Point& point : series.points)
+        {
+            const double center = point.x + slot.offset;
+            if (std::abs(category_position - center) <= slot.width / 2.0)
+                return BarHit{&point, center, slot.width};
+        }
+    }
+    return std::nullopt;
+}
+
+double ValueLabelAnchor(const Point& point)
+{
+    if (point.y < 0.0)
+        return point.y - point.error_low.value_or(0.0);
+    return point.y + point.error_high.value_or(0.0);
 }
 
 std::string AxisLabel(const Axis& axis)

@@ -24,6 +24,121 @@ std::size_t CountDashedSeries(const chart::ChartSpec& spec)
     return static_cast<std::size_t>(std::ranges::count(spec.series, true, &chart::Series::is_dashed));
 }
 
+const chart::Detail* FindDetail(const chart::Point& point, std::string_view name)
+{
+    const auto found = std::ranges::find(point.details, name, &chart::Detail::name);
+    return found == point.details.end() ? nullptr : &*found;
+}
+
+TEST(ChartBuilderTest, DescribesTheAggregateUnderEachBar)
+{
+    const BenchmarkFile file = LoadFixture("repetitions.json");
+    const auto spec = chart::BuildChart(file, MakeRequest(chart::ChartKind::Bar, "cpu_time", "BM_VectorAccumulate"));
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    ASSERT_FALSE(spec->series.empty());
+    ASSERT_FALSE(spec->series.front().points.empty());
+    const chart::Point& point = spec->series.front().points.front();
+    const BenchmarkRun* run = FindRunByName(file, point.benchmark_name);
+    ASSERT_NE(run, nullptr) << point.benchmark_name;
+
+    EXPECT_EQ(run->aggregate_name, "mean");
+    ASSERT_FALSE(point.details.empty());
+    EXPECT_EQ(point.details.front().name, "CPU time");
+    EXPECT_TRUE(point.details.front().value.starts_with(FormatDuration(run->cpu_time_nanoseconds) + " ± "));
+    EXPECT_EQ(std::ranges::count(point.details, "CPU time", &chart::Detail::name), 1);
+    const chart::Detail* real_time = FindDetail(point, "Real time");
+    ASSERT_NE(real_time, nullptr);
+    EXPECT_EQ(real_time->value, FormatDuration(run->real_time_nanoseconds));
+    const chart::Detail* aggregate = FindDetail(point, "Aggregate");
+    ASSERT_NE(aggregate, nullptr);
+    EXPECT_EQ(aggregate->value, "mean of 5 repetitions");
+    // An aggregate's iteration count is its repetition count.
+    EXPECT_EQ(FindDetail(point, "Iterations"), nullptr);
+}
+
+TEST(ChartBuilderTest, DescribesTheIterationsAndCountersOfARun)
+{
+    const BenchmarkFile file = LoadFixture("counters.json");
+    const auto spec = chart::BuildChart(file, MakeRequest(chart::ChartKind::Bar, "cpu_time"));
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    for (const chart::Series& series : spec->series)
+    {
+        for (const chart::Point& point : series.points)
+        {
+            const BenchmarkRun* run = FindRunByName(file, point.benchmark_name);
+            ASSERT_NE(run, nullptr) << point.benchmark_name;
+            const chart::Detail* iterations = FindDetail(point, "Iterations");
+            ASSERT_NE(iterations, nullptr);
+            EXPECT_EQ(iterations->value, std::to_string(run->iteration_count));
+            for (const auto& [counter_name, counter_value] : run->counters)
+            {
+                const chart::Detail* counter = FindDetail(point, counter_name);
+                ASSERT_NE(counter, nullptr) << counter_name;
+                EXPECT_EQ(counter->value, FormatDecimal(counter_value, ""));
+            }
+        }
+    }
+}
+
+TEST(ChartBuilderTest, LabelsBarsWithTheirValueInTheAxisUnit)
+{
+    const BenchmarkFile file = LoadFixture("scaling.json");
+    chart::ChartRequest request = MakeRequest(chart::ChartKind::Bar, "cpu_time", "/4096$");
+    const auto unlabelled_spec = chart::BuildChart(file, request);
+    request.options.show_value_labels = true;
+    const auto spec = chart::BuildChart(file, request);
+    ASSERT_TRUE(unlabelled_spec.has_value()) << unlabelled_spec.error();
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    ASSERT_FALSE(spec->series.empty());
+
+    EXPECT_FALSE(unlabelled_spec->shows_value_labels);
+    EXPECT_TRUE(spec->shows_value_labels);
+    for (const chart::Point& point : spec->series.front().points)
+    {
+        EXPECT_EQ(point.value_label, FormatNumber(point.y));
+    }
+}
+
+TEST(ChartBuilderTest, FindsTheBarUnderThePointerAcrossItsWholeSlot)
+{
+    const BenchmarkFile file = LoadFixture("arguments.json");
+    chart::ChartRequest request = MakeRequest(chart::ChartKind::Bar, "cpu_time", "^BM_ContainerPushBack");
+    request.options.bar_grouping = chart::BarGrouping::Argument;
+    const auto spec = chart::BuildChart(file, request);
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    ASSERT_EQ(spec->series.size(), 3U);
+    ASSERT_FALSE(spec->series[1].points.empty());
+    constexpr double near_edge_ratio = 0.49;
+    constexpr double between_categories = 0.5;
+
+    const chart::BarSlot slot = chart::BarSlotForSeries(*spec, 1);
+    const chart::Point& point = spec->series[1].points.front();
+    const double center = point.x + slot.offset;
+    for (const double position : {center, center - slot.width * near_edge_ratio, center + slot.width * near_edge_ratio})
+    {
+        const chart::BarHit hit = chart::FindBarAt(*spec, position).value_or(chart::BarHit{});
+        EXPECT_EQ(hit.point, &point) << position;
+        EXPECT_DOUBLE_EQ(hit.center, center) << position;
+    }
+    EXPECT_FALSE(chart::FindBarAt(*spec, point.x + between_categories).has_value());
+}
+
+TEST(ChartBuilderTest, AnchorsValueLabelsPastTheErrorBar)
+{
+    constexpr double value = 10.0;
+    constexpr double error_low = 1.0;
+    constexpr double error_high = 2.0;
+    chart::Point point;
+    point.y = value;
+
+    EXPECT_DOUBLE_EQ(chart::ValueLabelAnchor(point), value);
+    point.error_low = error_low;
+    point.error_high = error_high;
+    EXPECT_DOUBLE_EQ(chart::ValueLabelAnchor(point), value + error_high);
+    point.y = -value;
+    EXPECT_DOUBLE_EQ(chart::ValueLabelAnchor(point), -value - error_low);
+}
+
 TEST(ChartBuilderTest, GroupsBarsByFamily)
 {
     const BenchmarkFile file = LoadFixture("scaling.json");

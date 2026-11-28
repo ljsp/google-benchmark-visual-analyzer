@@ -85,6 +85,7 @@ constexpr double legend_inner_padding = 8.0;
 constexpr double legend_entry_gap = 16.0;
 constexpr double legend_row_spacing = 1.35;
 constexpr double rotated_label_angle_degrees = 45.0;
+constexpr double value_label_gap = 4.0; // between the end of a bar and its value label
 }
 
 double LineHeight(const FontMetrics& font, double font_size);
@@ -94,4 +95,8 @@ ChartLayout ComputeLayout(const ChartSpec& spec, const Theme& theme, const FontM
 
 // The value-axis pixel bars grow from: zero, or the axis minimum on a log axis.
 double BarBasePixel(const AxisMap& value_map);
+
+// Widens a value range so that labels label_extent pixels long, past the bars at the ends they grow towards,
+// stay inside an axis pixel_length pixels long. Both renderers leave room for value labels with it.
+ValueRange AddValueLabelRoom(ValueRange range, AxisScale scale, double label_extent, double pixel_length);
 }

@@ -120,3 +120,13 @@ Choices not covered by [PLAN.md](PLAN.md), one line of reasoning each.
 - **`site-charts.json` lists SVG charts only**: hosted CI runners have no OpenGL 3.3 driver, so a PNG entry would fail `gbva batch` there. The PNG path stays covered by its test, which skips without OpenGL.
 - **CI checks that `docs/screenshots` is exactly what `gbva batch` writes** (`git diff --exit-code`), so the README cannot show stale images. The output was verified byte-identical between a VS 2026 Debug build and a VS 2022 Release build.
 - **CI builds the `msvc-release` preset with `/WX`** on `windows-latest` with the MSVC environment from `ilammy/msvc-dev-cmd`, caching `%LOCALAPPDATA%\CPM`; actions are pinned to their latest major versions (checkout v7, cache v6, upload-artifact v7). The workflow has not run yet: the repository has no remote.
+
+## After v1: bar details and value labels
+
+- **Pointing at a bar shows its benchmark in a tooltip** (GUI only): the run name, the charted metric with its standard deviation, the other times, throughput and counters, the iterations or the aggregate and its repetition count, threads and label. A compare bar shows the baseline and contender values, the change and the result. The builders write these details into each `Point`, so `gbva_views` needs no access to the runs.
+- **A bar is hovered anywhere in its slot**, along the whole value axis, so short bars are as easy to point at as long ones; a faint band marks the slot. Category charts hide ImPlot's pointer coordinates, which mean nothing on a category axis.
+- **SVG files have no tooltips**: a `<title>` per bar would grow every file for a feature most pages never show.
+- **Value labels are off by default** (`valueLabels`, `--value-labels`, a "Value labels" checkbox) for bar, counter-bar and compare charts, so existing charts and golden files are unchanged. Line charts have none.
+- **A label is the number in the axis unit, without the unit** ("12.3" under an axis in µs), to stay short beside narrow bars; compare labels are signed ("+12.3", "-4.56"). It is placed past the error bar when there is one, beyond the end of a negative bar.
+- **Both renderers make room for the labels on the value axis** with one function, `AddValueLabelRoom`: the SVG layout computes it from the measured plot size (a second pass), and the ImPlot renderer sets the value axis on the two fitted frames after a change, using the plot length measured on the frame before.
+- **Labels are not thinned when they overlap**: a dense chart (dozens of narrow bars) shows overlapping labels; horizontal bars, a filter or a family selection make them readable.

@@ -55,6 +55,7 @@ struct ChartOptions
     CounterStyle counter_style = CounterStyle::Lines;
     bool show_big_o = true;
     bool show_error_bars = true;
+    bool show_value_labels = false;                                      // bar, counter bars and compare charts
     double noise_threshold_percent = constants::noise_threshold_percent; // compare charts
 
     bool operator==(const ChartOptions&) const = default;

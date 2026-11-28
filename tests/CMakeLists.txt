@@ -11,6 +11,7 @@ add_executable(gbva_tests
     RunTableTest.cpp
     ChartBuilderTest.cpp
     TicksTest.cpp
+    LayoutTest.cpp
     GoldenSvgTest.cpp
     CliTest.cpp
     CompareTest.cpp

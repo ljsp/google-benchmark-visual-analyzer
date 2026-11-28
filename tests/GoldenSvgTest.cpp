@@ -82,6 +82,20 @@ chart::ChartRequest RotatedLabels()
     return MakeRequest(chart::ChartKind::Bar, "cpu_time", "^BM_(EmptyLoop|StringEquals|ContainerPushBack<std::list)");
 }
 
+chart::ChartRequest LabelledBars()
+{
+    chart::ChartRequest request = RepeatedBars();
+    request.options.show_value_labels = true;
+    return request;
+}
+
+chart::ChartRequest LabelledHorizontalBars()
+{
+    chart::ChartRequest request = HorizontalBars();
+    request.options.show_value_labels = true;
+    return request;
+}
+
 std::vector<GoldenCase> GoldenCases()
 {
     return {
@@ -95,6 +109,9 @@ std::vector<GoldenCase> GoldenCases()
         {"bar_rotated_labels", "arguments.json", RotatedLabels, MakeSvgOptions(chart::ThemeKind::Auto, true)},
         {"bar_text_as_paths", "scaling.json", HorizontalBars,
          MakeSvgOptions(chart::ThemeKind::Auto, true, chart::TextMode::Paths)},
+        {"bar_value_labels_auto", "repetitions.json", LabelledBars, MakeSvgOptions(chart::ThemeKind::Auto, true)},
+        {"bar_horizontal_value_labels_light", "scaling.json", LabelledHorizontalBars,
+         MakeSvgOptions(chart::ThemeKind::Light, false)},
     };
 }
 
@@ -130,6 +147,31 @@ std::string RenderGoldenCase(const GoldenCase& golden_case)
     return spec ? chart::WriteSvg(*spec, golden_case.svg_options) : std::string();
 }
 
+// Compares with the golden file, or rewrites it with GBVA_UPDATE_GOLDEN=1 and skips the test.
+void ExpectMatchesGoldenFile(const std::string& svg, std::string_view golden_name)
+{
+    if (ShouldUpdateGoldenFiles())
+    {
+        std::ofstream(GoldenPath(golden_name), std::ios::binary) << svg;
+        GTEST_SKIP() << "golden file rewritten";
+    }
+    const std::string golden_svg = ReadTextFile(GoldenPath(golden_name));
+    ASSERT_FALSE(golden_svg.empty()) << "missing golden file; run with GBVA_UPDATE_GOLDEN=1";
+    EXPECT_TRUE(svg == golden_svg) << "first difference at line " << FirstDifferentLine(svg, golden_svg);
+}
+
+std::string RenderCompareChart(bool is_horizontal, bool shows_value_labels)
+{
+    chart::ChartRequest request = MakeRequest(chart::ChartKind::Compare, "cpu_time");
+    request.options.horizontal_bars = is_horizontal;
+    request.options.show_value_labels = shows_value_labels;
+    request.options.legend_position = chart::LegendPosition::Bottom;
+    const auto spec =
+        chart::BuildCompareChart(LoadFixture("compare_before.json"), LoadFixture("compare_after.json"), request);
+    EXPECT_TRUE(spec.has_value()) << (spec ? std::string() : spec.error());
+    return spec ? chart::WriteSvg(*spec, MakeSvgOptions(chart::ThemeKind::Auto, true)) : std::string();
+}
+
 class GoldenSvgTest : public testing::TestWithParam<GoldenCase>
 {
 };
@@ -139,15 +181,7 @@ TEST_P(GoldenSvgTest, MatchesTheReviewedFile)
     const GoldenCase& golden_case = GetParam();
     const std::string svg = RenderGoldenCase(golden_case);
     ASSERT_FALSE(svg.empty());
-
-    if (ShouldUpdateGoldenFiles())
-    {
-        std::ofstream(GoldenPath(golden_case.golden_name), std::ios::binary) << svg;
-        GTEST_SKIP() << "golden file rewritten";
-    }
-    const std::string golden_svg = ReadTextFile(GoldenPath(golden_case.golden_name));
-    ASSERT_FALSE(golden_svg.empty()) << "missing golden file; run with GBVA_UPDATE_GOLDEN=1";
-    EXPECT_TRUE(svg == golden_svg) << "first difference at line " << FirstDifferentLine(svg, golden_svg);
+    ExpectMatchesGoldenFile(svg, golden_case.golden_name);
 }
 
 TEST_P(GoldenSvgTest, IsWellFormedAndStable)
@@ -177,23 +211,17 @@ INSTANTIATE_TEST_SUITE_P(Charts, GoldenSvgTest, testing::ValuesIn(GoldenCases())
 
 TEST(GoldenSvgTest, CompareChartMatchesTheReviewedFile)
 {
-    chart::ChartRequest request = MakeRequest(chart::ChartKind::Compare, "cpu_time");
-    request.options.horizontal_bars = true;
-    request.options.legend_position = chart::LegendPosition::Bottom;
-    const auto spec =
-        chart::BuildCompareChart(LoadFixture("compare_before.json"), LoadFixture("compare_after.json"), request);
-    ASSERT_TRUE(spec.has_value()) << spec.error();
-    const std::string svg = chart::WriteSvg(*spec, MakeSvgOptions(chart::ThemeKind::Auto, true));
-    constexpr std::string_view golden_name = "compare_auto";
+    const std::string svg = RenderCompareChart(true, false);
+    ASSERT_FALSE(svg.empty());
+    ExpectMatchesGoldenFile(svg, "compare_auto");
+}
 
-    if (ShouldUpdateGoldenFiles())
-    {
-        std::ofstream(GoldenPath(golden_name), std::ios::binary) << svg;
-        GTEST_SKIP() << "golden file rewritten";
-    }
-    const std::string golden_svg = ReadTextFile(GoldenPath(golden_name));
-    ASSERT_FALSE(golden_svg.empty()) << "missing golden file; run with GBVA_UPDATE_GOLDEN=1";
-    EXPECT_TRUE(svg == golden_svg) << "first difference at line " << FirstDifferentLine(svg, golden_svg);
+// Vertical, so the labels of negative changes go below their bars.
+TEST(GoldenSvgTest, LabelledVerticalCompareChartMatchesTheReviewedFile)
+{
+    const std::string svg = RenderCompareChart(false, true);
+    ASSERT_FALSE(svg.empty());
+    ExpectMatchesGoldenFile(svg, "compare_vertical_value_labels");
 }
 
 TEST(SvgWriterTest, EscapesBenchmarkNames)

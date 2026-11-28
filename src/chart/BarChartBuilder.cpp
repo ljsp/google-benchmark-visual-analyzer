@@ -68,6 +68,9 @@ Point MakeBarPoint(const BenchmarkFile& file, const BarCell& cell, std::size_t c
     Point point;
     point.x = static_cast<double>(category_index);
     point.y = MetricValue(*cell.run, request.query.metric).value_or(0.0) / divisor;
+    point.value_label = FormatNumber(point.y);
+    point.benchmark_name = cell.run->name;
+    point.details = detail::DescribeRunDetails(file, *cell.run, request.query.metric);
     if (!request.options.show_error_bars)
         return point;
     const std::optional<double> standard_deviation = FindStandardDeviation(file, *cell.run, request.query.metric);
@@ -152,6 +155,7 @@ Expected<ChartSpec, std::string> BuildBarChart(const BenchmarkFile& file, const 
     AddBarSeries(file, cells, request, value_scale, spec);
 
     spec.horizontal_bars = request.options.horizontal_bars;
+    spec.shows_value_labels = request.options.show_value_labels;
     spec.title = std::format("{} by {}", value_scale.title, spec.x_axis.title);
     spec.subtitle = detail::DescribeContext(file, *runs);
     detail::ApplyTitles(request.options, spec);

@@ -28,6 +28,9 @@ The SVG files use the `auto` theme: they follow the reader's light or dark mode 
   the bare `NaN`/`Infinity` values Google Benchmark writes.
 - **Deterministic SVG**: text measured with the same font as the GUI (Inter, embedded), numbers with fixed precision,
   stable element order. Two runs write identical bytes, so charts diff cleanly in git.
+- **Bar details and value labels**: point at a bar in the GUI to see its benchmark (times, throughput, counters,
+  iterations or repetitions; baseline, contender and change in Compare), and write each value past its bar in the GUI,
+  SVG and PNG (`--value-labels`, `valueLabels`).
 - **GUI comforts**: docking layout, drag and drop, recent files, hot reload when a benchmark rewrites its JSON, dark and
   light themes, "Export view" (SVG or PNG) and "Save view to config" to turn an interactive tweak into a batch entry.
 
@@ -77,6 +80,7 @@ An unknown key is an error, so a typo never falls back to a default silently.
 | `xScale`, `yScale` | `log2` (x) / `linear` (y), `log10` |
 | `style` | `counter` view: `lines`, `bars` |
 | `horizontal`, `bigO`, `errorBars` | `true` or `false` |
+| `valueLabels` | bars: `false`, `true` (each value written past its bar, in the axis unit) |
 | `threshold` | `compare` view: noise threshold in percent (`5`) |
 | `hiddenFamilies` | list of families to leave out |
 | `title`, `subtitle`, `xTitle`, `yTitle` | text; generated when absent |
@@ -90,7 +94,7 @@ An unknown key is an error, so a typo never falls back to a default silently.
 ## GUI
 
 Open files with **File > Open** (Ctrl+O), by dropping them on the window, or from the command line. The Query panel
-edits the chart of the active tab; the Context panel shows the machine and warns about debug builds of Google
+edits the chart of the active tab; pointing at a bar shows the details of its benchmark. The Context panel shows the machine and warns about debug builds of Google
 Benchmark and CPU scaling. For **Compare**, mark a baseline (**B**) and a contender (**C**) in the Files panel; the
 first two files are used otherwise. **File > Export view** (Ctrl+E) writes the chart as SVG or PNG with the settings
 at the bottom of the Query panel. Settings, recent files and the window layout are kept in `%LOCALAPPDATA%\gbva`.

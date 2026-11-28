@@ -61,6 +61,9 @@ std::optional<double> FindStandardDeviation(const BenchmarkFile& file, const Ben
 bool IsTimeMetric(const Metric& metric);
 std::string DescribeMetric(const Metric& metric);
 
+// A value of the metric as MetricValue returns it, with its unit: "1.25 µs", "3.20 GiB/s", "2.34 M items/s".
+std::string FormatMetricValue(const Metric& metric, double value);
+
 // Command line and config names: "real_time", "cpu_time", "bytes_per_second", "items_per_second",
 // anything else is a user counter name.
 Metric ParseMetric(std::string_view metric_key);

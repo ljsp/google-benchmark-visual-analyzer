@@ -105,6 +105,38 @@ TEST(CompareTest, BuildsAChartOfMatchedBenchmarks)
     EXPECT_EQ(spec->series.front().color_role, chart::ColorRole::Faster);
 }
 
+TEST(CompareTest, LabelsAndDescribesEachChange)
+{
+    chart::ChartRequest request;
+    request.kind = chart::ChartKind::Compare;
+    request.options.show_value_labels = true;
+    const BenchmarkFile baseline = LoadFixture("compare_before.json");
+    const BenchmarkFile contender = LoadFixture("compare_after.json");
+    const auto spec = chart::BuildCompareChart(baseline, contender, request);
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    ASSERT_FALSE(spec->series.empty());
+
+    EXPECT_TRUE(spec->shows_value_labels);
+    for (const chart::Series& series : spec->series)
+    {
+        for (const chart::Point& point : series.points)
+        {
+            const std::string expected_label = point.y > 0.0 ? "+" + FormatNumber(point.y) : FormatNumber(point.y);
+            const BenchmarkRun* baseline_run = FindRunByName(baseline, point.benchmark_name);
+            ASSERT_NE(baseline_run, nullptr) << point.benchmark_name;
+            EXPECT_EQ(point.value_label, expected_label);
+            ASSERT_EQ(point.details.size(), 4U);
+            EXPECT_EQ(point.details[0].name, "Baseline");
+            EXPECT_EQ(point.details[0].value, FormatDuration(baseline_run->cpu_time_nanoseconds));
+            EXPECT_EQ(point.details[1].name, "Contender");
+            EXPECT_EQ(point.details[2].value, expected_label + "%");
+            EXPECT_EQ(point.details[3].value, series.name);
+        }
+    }
+    ASSERT_EQ(spec->series.front().color_role, chart::ColorRole::Faster);
+    EXPECT_TRUE(spec->series.front().points.front().value_label.starts_with('-'));
+}
+
 TEST(CompareTest, RendersFromTheCommandLineEntry)
 {
     cli::ChartEntry entry;

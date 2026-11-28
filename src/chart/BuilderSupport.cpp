@@ -9,6 +9,54 @@
 
 namespace gbva::chart::detail
 {
+namespace
+{
+std::string DescribeMeasurement(const BenchmarkFile& file, const BenchmarkRun& run, const Metric& metric, double value)
+{
+    std::string text = FormatMetricValue(metric, value);
+    const std::optional<double> standard_deviation = FindStandardDeviation(file, run, metric);
+    if (standard_deviation)
+        text += " ± " + FormatMetricValue(metric, *standard_deviation);
+    return text;
+}
+
+void AddOtherMeasurements(const BenchmarkRun& run, const Metric& charted_metric, std::vector<Detail>& details)
+{
+    std::vector<Metric> metrics = {ParseMetric("cpu_time"), ParseMetric("real_time"), ParseMetric("bytes_per_second"),
+                                   ParseMetric("items_per_second")};
+    for (const auto& [counter_name, counter_value] : run.counters)
+    {
+        metrics.push_back({MetricKind::Counter, counter_name});
+    }
+    const std::string charted_key = MetricKey(charted_metric);
+    for (const Metric& metric : metrics)
+    {
+        const std::optional<double> value = MetricValue(run, metric);
+        if (value && MetricKey(metric) != charted_key)
+            details.push_back({DescribeMetric(metric), FormatMetricValue(metric, *value)});
+    }
+}
+
+void AddExecutionDetails(const BenchmarkRun& run, std::vector<Detail>& details)
+{
+    // An aggregate's iteration count is its repetition count, so it is not shown as iterations.
+    if (run.run_type == RunType::Aggregate)
+    {
+        details.push_back({"Aggregate", std::format("{} of {} repetitions", run.aggregate_name, run.repetition_count)});
+    }
+    else
+    {
+        if (run.repetition_count > 1)
+            details.push_back({"Repetition", std::format("{} of {}", run.repetition_index + 1, run.repetition_count)});
+        details.push_back({"Iterations", std::to_string(run.iteration_count)});
+    }
+    if (run.thread_count > 1)
+        details.push_back({"Threads", std::to_string(run.thread_count)});
+    if (!run.label.empty())
+        details.push_back({"Label", run.label});
+}
+}
+
 ValueScale ChooseValueScale(const Metric& metric, double largest_value)
 {
     const std::string metric_description = DescribeMetric(metric);
@@ -132,5 +180,16 @@ void ApplyTitles(const ChartOptions& options, ChartSpec& spec)
     if (!options.y_axis_title.empty())
         spec.y_axis.title = options.y_axis_title;
     spec.legend_position = spec.series.size() > 1 ? options.legend_position : LegendPosition::None;
+}
+
+std::vector<Detail> DescribeRunDetails(const BenchmarkFile& file, const BenchmarkRun& run, const Metric& metric)
+{
+    std::vector<Detail> details;
+    const std::optional<double> value = MetricValue(run, metric);
+    if (value)
+        details.push_back({DescribeMetric(metric), DescribeMeasurement(file, run, metric, *value)});
+    AddOtherMeasurements(run, metric, details);
+    AddExecutionDetails(run, details);
+    return details;
 }
 }

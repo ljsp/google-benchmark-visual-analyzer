@@ -21,6 +21,7 @@ constexpr double category_half_width = 0.5;
 constexpr double minimum_plot_size = 20.0;
 constexpr double degrees_per_half_turn = 180.0;
 constexpr double log_axis_default_ratio = 10.0;
+constexpr double decimal_base = 10.0;
 
 double Transform(double value, AxisScale scale)
 {
@@ -65,6 +66,20 @@ ValueRange FindRange(const ChartSpec& spec, bool is_value_axis, bool positive_on
     return range;
 }
 
+double InverseTransform(double value, AxisScale scale)
+{
+    switch (scale)
+    {
+        case AxisScale::Linear:
+            return value;
+        case AxisScale::Log2:
+            return std::exp2(value);
+        case AxisScale::Log10:
+            return std::pow(decimal_base, value);
+    }
+    return value;
+}
+
 ValueRange WidenEmptyRange(ValueRange range, AxisScale scale)
 {
     if (range.maximum > range.minimum)
@@ -74,7 +89,26 @@ ValueRange WidenEmptyRange(ValueRange range, AxisScale scale)
     return {range.minimum / log_axis_default_ratio, range.maximum * log_axis_default_ratio};
 }
 
-DrawnAxis MakeValueAxis(const ChartSpec& spec, double pixel_length)
+// The space a value label takes past the end of its bar, along the value axis.
+double ValueLabelExtent(const ChartSpec& spec, const Theme& theme, const FontMetrics& font)
+{
+    if (!spec.shows_value_labels || CountBarSeries(spec) == 0)
+        return 0.0;
+    if (!spec.horizontal_bars)
+        return font.Ascent(theme.tick_font_size) + value_label_gap;
+    double widest_label = 0.0;
+    for (const Series& series : spec.series)
+    {
+        for (const Point& point : series.points)
+        {
+            if (series.kind == SeriesKind::Bars)
+                widest_label = std::max(widest_label, font.MeasureWidth(point.value_label, theme.tick_font_size));
+        }
+    }
+    return widest_label + value_label_gap;
+}
+
+DrawnAxis MakeValueAxis(const ChartSpec& spec, double label_extent, double pixel_length)
 {
     const AxisScale scale = spec.y_axis.scale;
     ValueRange data_range = FindRange(spec, true, scale != AxisScale::Linear);
@@ -85,10 +119,12 @@ DrawnAxis MakeValueAxis(const ChartSpec& spec, double pixel_length)
         data_range.maximum = std::max(data_range.maximum, 0.0);
     }
     const std::size_t tick_target = TickTarget(pixel_length, pixels_per_value_tick);
+    const ValueRange labelled_range =
+        AddValueLabelRoom(WidenEmptyRange(data_range, scale), scale, label_extent, pixel_length);
     DrawnAxis axis;
     axis.title = AxisLabel(spec.y_axis);
     axis.map.scale = scale;
-    axis.map.range = NiceRange(WidenEmptyRange(data_range, scale), scale, tick_target);
+    axis.map.range = NiceRange(labelled_range, scale, tick_target);
     axis.ticks = ComputeTicks(axis.map.range, scale, tick_target);
     return axis;
 }
@@ -314,6 +350,24 @@ void PlaceAxes(const ChartSpec& spec, const Theme& theme, const FontMetrics& fon
     layout.left_labels_right = plot.left - tick_length - tick_label_gap;
     layout.left_title_center_x = padding + LineHeight(font, theme.label_font_size) / 2.0;
 }
+
+void AssignAxes(const ChartSpec& spec, const Theme& theme, const FontMetrics& font, double plot_width,
+                double plot_height, ChartLayout& layout)
+{
+    DrawnAxis value_axis =
+        MakeValueAxis(spec, ValueLabelExtent(spec, theme, font), spec.horizontal_bars ? plot_width : plot_height);
+    DrawnAxis independent_axis = MakeIndependentAxis(spec, spec.horizontal_bars ? plot_height : plot_width);
+    if (spec.horizontal_bars)
+    {
+        layout.bottom_axis = std::move(value_axis);
+        layout.left_axis = std::move(independent_axis);
+    }
+    else
+    {
+        layout.bottom_axis = std::move(independent_axis);
+        layout.left_axis = std::move(value_axis);
+    }
+}
 }
 
 double Rect::Right() const
@@ -352,23 +406,31 @@ ChartLayout ComputeLayout(const ChartSpec& spec, const Theme& theme, const FontM
     // Tick density needs the plot size, which needs the tick labels: a provisional size breaks the cycle.
     const double provisional_width = width - 2.0 * padding - provisional_axis_margin;
     const double provisional_height = height - top - padding - provisional_axis_margin;
-    DrawnAxis value_axis = MakeValueAxis(spec, spec.horizontal_bars ? provisional_width : provisional_height);
-    DrawnAxis independent_axis =
-        MakeIndependentAxis(spec, spec.horizontal_bars ? provisional_height : provisional_width);
-    if (spec.horizontal_bars)
-    {
-        layout.bottom_axis = std::move(value_axis);
-        layout.left_axis = std::move(independent_axis);
-    }
-    else
-    {
-        layout.bottom_axis = std::move(independent_axis);
-        layout.left_axis = std::move(value_axis);
-    }
-
+    AssignAxes(spec, theme, font, provisional_width, provisional_height, layout);
     PlaceAxes(spec, theme, font, top, layout);
+    // The room value labels need is a share of the plot size: once it is known, the axes are made again with it.
+    if (spec.shows_value_labels)
+    {
+        AssignAxes(spec, theme, font, layout.plot_area.width, layout.plot_area.height, layout);
+        PlaceAxes(spec, theme, font, top, layout);
+    }
     PlaceLegend(spec, theme, font, layout);
     return layout;
+}
+
+ValueRange AddValueLabelRoom(ValueRange range, AxisScale scale, double label_extent, double pixel_length)
+{
+    if (label_extent <= 0.0)
+        return range;
+    const bool needs_room_below = scale == AxisScale::Linear && range.minimum < 0.0;
+    const bool needs_room_above = scale != AxisScale::Linear || range.maximum > 0.0;
+    const double room_count = (needs_room_below ? 1.0 : 0.0) + (needs_room_above ? 1.0 : 0.0);
+    const double room_fraction = label_extent / std::max(pixel_length - room_count * label_extent, minimum_plot_size);
+    const double transformed_minimum = Transform(range.minimum, scale);
+    const double transformed_maximum = Transform(range.maximum, scale);
+    const double room = (transformed_maximum - transformed_minimum) * room_fraction;
+    return {needs_room_below ? InverseTransform(transformed_minimum - room, scale) : range.minimum,
+            needs_room_above ? InverseTransform(transformed_maximum + room, scale) : range.maximum};
 }
 
 double BarBasePixel(const AxisMap& value_map)

@@ -71,6 +71,7 @@ TEST(ChartEntryTest, AppliesDefaultsAndResolvesPaths)
     EXPECT_EQ(job->image_options.width, constants::default_image_width);
     EXPECT_EQ(job->image_options.theme, chart::ThemeKind::Auto);
     EXPECT_TRUE(job->image_options.transparent_background);
+    EXPECT_FALSE(job->request.options.show_value_labels);
 }
 
 TEST(ChartEntryTest, RejectsInvalidOptions)
@@ -158,6 +159,22 @@ TEST(BatchConfigTest, WritesWhatItReads)
 
     EXPECT_EQ(reread->defaults, config->defaults);
     EXPECT_EQ(reread->charts, config->charts);
+}
+
+TEST(BatchConfigTest, ReadsAndWritesValueLabels)
+{
+    const auto config =
+        cli::ParseBatchConfig(R"({"charts": [{"input": "a.json", "out": "a.svg", "valueLabels": true}]})");
+    ASSERT_TRUE(config.has_value()) << config.error();
+    ASSERT_EQ(config->charts.size(), 1U);
+    EXPECT_EQ(config->charts[0].value_labels, true);
+
+    const auto reread = cli::ParseBatchConfig(cli::WriteBatchConfig(*config));
+    ASSERT_TRUE(reread.has_value()) << reread.error();
+    EXPECT_EQ(reread->charts, config->charts);
+    const auto job = cli::MakeRenderJob(config->charts[0], ".");
+    ASSERT_TRUE(job.has_value()) << job.error();
+    EXPECT_TRUE(job->request.options.show_value_labels);
 }
 
 TEST(BatchConfigTest, AppendsChartsToANewOrExistingFile)

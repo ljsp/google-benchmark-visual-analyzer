@@ -98,6 +98,7 @@ void ApplyTextOptions(const ChartEntry& entry, chart::ChartOptions& options)
     options.horizontal_bars = entry.horizontal.value_or(false);
     options.show_big_o = entry.big_o.value_or(true);
     options.show_error_bars = entry.error_bars.value_or(true);
+    options.show_value_labels = entry.value_labels.value_or(false);
     options.noise_threshold_percent = entry.threshold.value_or(constants::noise_threshold_percent);
     options.title = entry.title.value_or("");
     options.subtitle = entry.subtitle.value_or("");
@@ -182,7 +183,7 @@ ChartEntry MergeEntries(const ChartEntry& defaults, const ChartEntry& entry)
         merged.*field = Pick(entry.*field, defaults.*field);
     }
     for (std::optional<bool> ChartEntry::* field :
-         {&ChartEntry::horizontal, &ChartEntry::big_o, &ChartEntry::error_bars})
+         {&ChartEntry::horizontal, &ChartEntry::big_o, &ChartEntry::error_bars, &ChartEntry::value_labels})
     {
         merged.*field = Pick(entry.*field, defaults.*field);
     }

@@ -29,6 +29,7 @@ struct ChartEntry
     std::optional<bool> horizontal;
     std::optional<bool> big_o;
     std::optional<bool> error_bars;
+    std::optional<bool> value_labels;
     std::optional<double> threshold;
     std::vector<std::string> hidden_families;
     std::optional<std::string> title;
