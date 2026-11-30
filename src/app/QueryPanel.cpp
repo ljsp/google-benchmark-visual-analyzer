@@ -4,8 +4,13 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <format>
+#include <limits>
+#include <optional>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace gbva::app
 {
@@ -39,6 +44,12 @@ constexpr int largest_image_side = 8000;
 constexpr double smallest_pixel_scale = 0.5;
 constexpr double largest_pixel_scale = 4.0;
 constexpr double threshold_fast_step = 5.0;
+constexpr Choices<chart::BenchmarkOrder, 4> benchmark_order_choices = {
+    {{"File order", chart::BenchmarkOrder::File},
+     {"Name", chart::BenchmarkOrder::Name},
+     {"Value, ascending", chart::BenchmarkOrder::ValueAscending},
+     {"Value, descending", chart::BenchmarkOrder::ValueDescending}}};
+constexpr std::size_t visible_benchmark_rows = 8;
 
 template<class Value, std::size_t ChoiceCount>
 void DrawChoiceCombo(const char* label, Value& value, const Choices<Value, ChoiceCount>& choices)
@@ -155,8 +166,93 @@ bool UsesBars(const chart::ChartRequest& request)
            (request.kind == chart::ChartKind::Counter && request.options.counter_style == chart::CounterStyle::Bars);
 }
 
-void DrawChartOptions(const BenchmarkFile& file, chart::ChartRequest& request)
+struct BenchmarkMove
 {
+    std::size_t from_index = 0;
+    std::size_t to_index = 0;
+};
+
+// While a benchmark is dragged above or below its row, it moves one row a frame towards the pointer, until it is
+// under the pointer again. Comparing positions rather than the drag distance keeps it from running away when the
+// list itself moves.
+std::optional<BenchmarkMove> FindDraggedBenchmarkMove(std::size_t benchmark_index, std::size_t benchmark_count)
+{
+    if (!ImGui::IsItemActive())
+        return std::nullopt;
+    const float pointer_y = ImGui::GetIO().MousePos.y;
+    if (pointer_y < ImGui::GetItemRectMin().y && benchmark_index > 0)
+        return BenchmarkMove{benchmark_index, benchmark_index - 1};
+    if (pointer_y > ImGui::GetItemRectMax().y && benchmark_index + 1 < benchmark_count)
+        return BenchmarkMove{benchmark_index, benchmark_index + 1};
+    return std::nullopt;
+}
+
+// The benchmarks in the order the chart draws them. Dragging one writes the whole list as the custom order.
+void DrawBenchmarkOrderList(const chart::ChartSpec& displayed_spec, chart::ChartOptions& options)
+{
+    std::vector<std::string> benchmarks = chart::ListBarBenchmarks(displayed_spec, options.bar_grouping);
+    const auto row_count = static_cast<float>(std::min(benchmarks.size(), visible_benchmark_rows));
+    const float list_height =
+        ImGui::GetTextLineHeightWithSpacing() * row_count + ImGui::GetStyle().FramePadding.y * 2.0F;
+    // A width of minus the smallest float makes Dear ImGui fill the panel's width.
+    const float full_width = -std::numeric_limits<float>::min();
+    if (!ImGui::BeginListBox("##benchmark_order", ImVec2(full_width, list_height)))
+        return;
+    std::optional<BenchmarkMove> move;
+    for (std::size_t i = 0; i < benchmarks.size(); ++i)
+    {
+        // The name is the item's identifier, so the drag follows the benchmark when it moves.
+        ImGui::Selectable(benchmarks[i].c_str());
+        if (!move)
+            move = FindDraggedBenchmarkMove(i, benchmarks.size());
+    }
+    ImGui::EndListBox();
+    ImGui::SetItemTooltip("Drag a benchmark to move it");
+    // Moved after the list is drawn, so that no benchmark appears twice in one frame.
+    if (!move)
+        return;
+    std::swap(benchmarks[move->from_index], benchmarks[move->to_index]);
+    options.custom_benchmark_order = std::move(benchmarks);
+}
+
+void DrawBenchmarkOrder(const std::optional<chart::ChartSpec>& displayed_spec, chart::ChartOptions& options)
+{
+    const chart::BenchmarkOrder previous_order = options.benchmark_order;
+    DrawChoiceCombo("Order", options.benchmark_order, benchmark_order_choices);
+    // A custom order holds every benchmark that was dragged: clearing it lets the new sort show at once.
+    if (options.benchmark_order != previous_order)
+        options.custom_benchmark_order.clear();
+    if (displayed_spec)
+        DrawBenchmarkOrderList(*displayed_spec, options);
+    // Below the list, so that the list does not move under the pointer when the first drag makes this appear.
+    if (!options.custom_benchmark_order.empty())
+    {
+        ImGui::TextDisabled("Custom order");
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Reset"))
+            options.custom_benchmark_order.clear();
+    }
+}
+
+void DrawBarOptions(const BenchmarkFile& file, const std::optional<chart::ChartSpec>& displayed_spec,
+                    chart::ChartOptions& options)
+{
+    const chart::BarGrouping previous_grouping = options.bar_grouping;
+    const std::size_t previous_argument_index = options.argument_index;
+    DrawChoiceCombo("Group by", options.bar_grouping, bar_grouping_choices);
+    if (options.bar_grouping == chart::BarGrouping::Argument)
+        DrawArgumentCombo("Grouping argument", file, options.argument_index);
+    // Another grouping charts other benchmarks: names dragged into order for this one no longer apply.
+    if (options.bar_grouping != previous_grouping || options.argument_index != previous_argument_index)
+        options.custom_benchmark_order.clear();
+    ImGui::Checkbox("Horizontal bars", &options.horizontal_bars);
+    ImGui::Checkbox("Value labels", &options.show_value_labels);
+    DrawBenchmarkOrder(displayed_spec, options);
+}
+
+void DrawChartOptions(const BenchmarkFile& file, ChartViewState& chart_view)
+{
+    chart::ChartRequest& request = chart_view.request;
     chart::ChartOptions& options = request.options;
     ImGui::SeparatorText("Chart");
     if (request.kind == chart::ChartKind::Compare)
@@ -168,11 +264,7 @@ void DrawChartOptions(const BenchmarkFile& file, chart::ChartRequest& request)
         DrawChoiceCombo("Style", options.counter_style, counter_style_choices);
     if (UsesBars(request))
     {
-        DrawChoiceCombo("Group by", options.bar_grouping, bar_grouping_choices);
-        if (options.bar_grouping == chart::BarGrouping::Argument)
-            DrawArgumentCombo("Grouping argument", file, options.argument_index);
-        ImGui::Checkbox("Horizontal bars", &options.horizontal_bars);
-        ImGui::Checkbox("Value labels", &options.show_value_labels);
+        DrawBarOptions(file, chart_view.displayed_spec, options);
     }
     else
     {
@@ -223,7 +315,7 @@ void DrawQueryPanel(AppState& state)
         else
         {
             DrawQuerySection(file->data, chart_view->request.query);
-            DrawChartOptions(file->data, chart_view->request);
+            DrawChartOptions(file->data, *chart_view);
             DrawTitleOptions(chart_view->request.options);
             DrawExportOptions(state.export_settings);
         }

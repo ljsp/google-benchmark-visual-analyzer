@@ -30,6 +30,9 @@ void DescribeChartOptions(const chart::ChartRequest& request, cli::ChartEntry& e
     entry.legend = chart::LegendPositionKey(options.legend_position);
     if (request.kind == chart::ChartKind::Counter)
         entry.style = chart::CounterStyleKey(options.counter_style);
+    if (options.benchmark_order != chart::BenchmarkOrder::File)
+        entry.order = chart::BenchmarkOrderKey(options.benchmark_order);
+    entry.benchmark_order = options.custom_benchmark_order;
     if (options.horizontal_bars)
         entry.horizontal = true;
     if (!options.show_big_o)

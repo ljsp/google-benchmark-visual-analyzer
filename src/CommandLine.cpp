@@ -49,6 +49,10 @@ void AddChartOptions(CLI::App& render_command, RenderArguments& arguments)
     render_command.add_option("--y-scale", entry.y_scale, "linear, log2 or log10");
     render_command.add_option("--legend", entry.legend, "top-right, right, bottom or none");
     render_command.add_option("--style", entry.style, "counter view: lines or bars");
+    render_command.add_option("--order", entry.order,
+                              "bars: file, name, value-ascending or value-descending (default: file)");
+    render_command.add_option("--benchmark-order", entry.benchmark_order,
+                              "bars: benchmark to put first; repeat for several, in order");
     render_command.add_option("--threshold", entry.threshold, "compare view: noise threshold in percent");
     render_command.add_option("--title", entry.title, "chart title (default: generated)");
     render_command.add_option("--subtitle", entry.subtitle, "subtitle (default: from the context)");

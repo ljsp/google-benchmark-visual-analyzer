@@ -5,6 +5,9 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <functional>
+#include <string>
+#include <vector>
 
 namespace gbva::tests
 {
@@ -314,6 +317,105 @@ TEST(ChartBuilderTest, RoundTripsOptionKeys)
     EXPECT_EQ(chart::ParseAxisScale("log2"), chart::AxisScale::Log2);
     EXPECT_EQ(chart::LegendPositionKey(chart::LegendPosition::Bottom), "bottom");
     EXPECT_FALSE(chart::ParseBarGrouping("diagonal").has_value());
+    EXPECT_EQ(chart::ParseBenchmarkOrder(chart::BenchmarkOrderKey(chart::BenchmarkOrder::ValueDescending)),
+              chart::BenchmarkOrder::ValueDescending);
+    EXPECT_FALSE(chart::ParseBenchmarkOrder("random").has_value());
+}
+
+// The values of a single-series bar chart, in the order of its categories.
+std::vector<double> ValuesInCategoryOrder(const chart::ChartSpec& spec)
+{
+    std::vector<chart::Point> points = spec.series.front().points;
+    std::ranges::sort(points, {}, &chart::Point::x);
+    std::vector<double> values;
+    for (const chart::Point& point : points)
+    {
+        values.push_back(point.y);
+    }
+    return values;
+}
+
+TEST(ChartBuilderTest, KeepsTheFileOrderOfBenchmarksByDefault)
+{
+    const BenchmarkFile file = LoadFixture("scaling.json");
+    const auto spec = chart::BuildChart(file, MakeRequest(chart::ChartKind::Bar, "cpu_time", "/4096$"));
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+
+    const std::vector<std::string> file_order = {"BM_StdSort",      "BM_StdStableSort", "BM_InsertionSort",
+                                                 "BM_LinearSearch", "BM_BinarySearch",  "BM_NthElement"};
+    EXPECT_EQ(spec->x_axis.categories, file_order);
+}
+
+TEST(ChartBuilderTest, SortsBenchmarksByValue)
+{
+    const BenchmarkFile file = LoadFixture("scaling.json");
+    chart::ChartRequest request = MakeRequest(chart::ChartKind::Bar, "cpu_time", "/4096$");
+    request.options.benchmark_order = chart::BenchmarkOrder::ValueDescending;
+    const auto descending = chart::BuildChart(file, request);
+    request.options.benchmark_order = chart::BenchmarkOrder::ValueAscending;
+    const auto ascending = chart::BuildChart(file, request);
+    ASSERT_TRUE(descending.has_value()) << descending.error();
+    ASSERT_TRUE(ascending.has_value()) << ascending.error();
+    ASSERT_EQ(descending->series.size(), 1U);
+
+    EXPECT_TRUE(std::ranges::is_sorted(ValuesInCategoryOrder(*descending), std::greater<>()));
+    EXPECT_TRUE(std::ranges::is_sorted(ValuesInCategoryOrder(*ascending)));
+    EXPECT_EQ(descending->x_axis.categories.front(), "BM_InsertionSort");
+    EXPECT_EQ(ascending->x_axis.categories.front(), "BM_BinarySearch");
+}
+
+TEST(ChartBuilderTest, SortsBenchmarksByNameWithNumbersByValue)
+{
+    const BenchmarkFile file = LoadFixture("scaling.json");
+    chart::ChartRequest request =
+        MakeRequest(chart::ChartKind::Bar, "cpu_time", "^BM_(StdSort|BinarySearch)/(1024|256|64)$");
+    request.options.bar_grouping = chart::BarGrouping::None;
+    request.options.benchmark_order = chart::BenchmarkOrder::Name;
+    const auto spec = chart::BuildChart(file, request);
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+
+    // The file lists BM_StdSort first; compared as text, "1024" would come before "256" and "64".
+    const std::vector<std::string> expected = {"BM_BinarySearch/64", "BM_BinarySearch/256", "BM_BinarySearch/1024",
+                                               "BM_StdSort/64",      "BM_StdSort/256",      "BM_StdSort/1024"};
+    EXPECT_EQ(spec->x_axis.categories, expected);
+}
+
+TEST(ChartBuilderTest, PutsTheListedBenchmarksFirst)
+{
+    const BenchmarkFile file = LoadFixture("scaling.json");
+    chart::ChartRequest request = MakeRequest(chart::ChartKind::Bar, "cpu_time", "/4096$");
+    request.options.benchmark_order = chart::BenchmarkOrder::Name;
+    request.options.custom_benchmark_order = {"BM_NthElement", "BM_NotInTheFile", "BM_LinearSearch"};
+    const auto spec = chart::BuildChart(file, request);
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+
+    const std::vector<std::string> expected = {"BM_NthElement",    "BM_LinearSearch", "BM_BinarySearch",
+                                               "BM_InsertionSort", "BM_StdSort",      "BM_StdStableSort"};
+    EXPECT_EQ(spec->x_axis.categories, expected);
+    EXPECT_EQ(chart::ListBarBenchmarks(*spec, request.options.bar_grouping), expected);
+}
+
+// Grouped by argument, the benchmarks are the series: moving one moves its bars and its legend entry, not its colour.
+TEST(ChartBuilderTest, ReordersTheSeriesOfArgumentGroupedBarsWithTheirColours)
+{
+    const BenchmarkFile file = LoadFixture("scaling.json");
+    chart::ChartRequest request = MakeRequest(chart::ChartKind::Bar, "cpu_time", "Sort");
+    request.options.bar_grouping = chart::BarGrouping::Argument;
+    const auto file_order = chart::BuildChart(file, request);
+    request.options.custom_benchmark_order = {"BM_InsertionSort"};
+    const auto reordered = chart::BuildChart(file, request);
+    ASSERT_TRUE(file_order.has_value()) << file_order.error();
+    ASSERT_TRUE(reordered.has_value()) << reordered.error();
+
+    EXPECT_EQ(reordered->x_axis.categories, file_order->x_axis.categories);
+    ASSERT_EQ(reordered->series.size(), file_order->series.size());
+    EXPECT_EQ(reordered->series.front().name, "BM_InsertionSort");
+    const auto original = std::ranges::find(file_order->series, "BM_InsertionSort", &chart::Series::name);
+    ASSERT_NE(original, file_order->series.end());
+    EXPECT_NE(original, file_order->series.begin());
+    EXPECT_EQ(reordered->series.front().color_index, original->color_index);
+    EXPECT_EQ(reordered->series.front().points, original->points);
+    EXPECT_EQ(chart::ListBarBenchmarks(*reordered, request.options.bar_grouping).front(), "BM_InsertionSort");
 }
 }
 }

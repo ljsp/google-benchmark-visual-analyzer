@@ -45,6 +45,23 @@ constexpr std::array<std::pair<std::string_view, LegendPosition>, 4> legend_posi
      {"none", LegendPosition::None}}};
 constexpr std::array<std::pair<std::string_view, CounterStyle>, 2> counter_style_keys = {
     {{"lines", CounterStyle::Lines}, {"bars", CounterStyle::Bars}}};
+constexpr std::array<std::pair<std::string_view, BenchmarkOrder>, 4> benchmark_order_keys = {
+    {{"file", BenchmarkOrder::File},
+     {"name", BenchmarkOrder::Name},
+     {"value-ascending", BenchmarkOrder::ValueAscending},
+     {"value-descending", BenchmarkOrder::ValueDescending}}};
+}
+
+std::vector<std::string> ListBarBenchmarks(const ChartSpec& spec, BarGrouping grouping)
+{
+    if (grouping != BarGrouping::Argument)
+        return spec.x_axis.categories;
+    std::vector<std::string> series_names;
+    for (const Series& series : spec.series)
+    {
+        series_names.push_back(series.name);
+    }
+    return series_names;
 }
 
 Expected<ChartSpec, std::string> BuildChart(const BenchmarkFile& file, const ChartRequest& request)
@@ -113,5 +130,15 @@ std::optional<CounterStyle> ParseCounterStyle(std::string_view key)
 std::string_view CounterStyleKey(CounterStyle style)
 {
     return FindKey(counter_style_keys, style);
+}
+
+std::optional<BenchmarkOrder> ParseBenchmarkOrder(std::string_view key)
+{
+    return FindValue(benchmark_order_keys, key);
+}
+
+std::string_view BenchmarkOrderKey(BenchmarkOrder order)
+{
+    return FindKey(benchmark_order_keys, order);
 }
 }

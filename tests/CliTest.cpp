@@ -95,6 +95,9 @@ TEST(ChartEntryTest, RejectsInvalidOptions)
     entry = MakeEntry("scaling.json", "chart.svg");
     entry.out.reset();
     check_error(entry, "no output file");
+    entry = MakeEntry("scaling.json", "chart.svg");
+    entry.order = "random";
+    check_error(entry, "invalid order");
 }
 
 TEST(ChartEntryTest, MergesEntriesOverDefaults)
@@ -111,6 +114,13 @@ TEST(ChartEntryTest, MergesEntriesOverDefaults)
     EXPECT_EQ(merged.theme, "dark");
     EXPECT_EQ(merged.width, default_width);
     EXPECT_EQ(merged.out, "a.svg");
+
+    defaults.order = "name";
+    defaults.benchmark_order = {"BM_A"};
+    entry.benchmark_order = {"BM_B"};
+    const cli::ChartEntry merged_order = cli::MergeEntries(defaults, entry);
+    EXPECT_EQ(merged_order.order, "name");
+    EXPECT_EQ(merged_order.benchmark_order, std::vector<std::string>{"BM_B"});
 }
 
 TEST(ChartEntryTest, ParsesImageSizes)
@@ -175,6 +185,28 @@ TEST(BatchConfigTest, ReadsAndWritesValueLabels)
     const auto job = cli::MakeRenderJob(config->charts[0], ".");
     ASSERT_TRUE(job.has_value()) << job.error();
     EXPECT_TRUE(job->request.options.show_value_labels);
+}
+
+TEST(BatchConfigTest, ReadsAndWritesTheBenchmarkOrder)
+{
+    const auto config = cli::ParseBatchConfig(R"({"charts": [{"input": "a.json", "out": "a.svg",
+        "order": "value-descending", "benchmarkOrder": ["BM_B", "BM_A"]}]})");
+    ASSERT_TRUE(config.has_value()) << config.error();
+    ASSERT_EQ(config->charts.size(), 1U);
+    EXPECT_EQ(config->charts[0].order, "value-descending");
+    const std::vector<std::string> listed_benchmarks = {"BM_B", "BM_A"};
+    EXPECT_EQ(config->charts[0].benchmark_order, listed_benchmarks);
+
+    const auto reread = cli::ParseBatchConfig(cli::WriteBatchConfig(*config));
+    ASSERT_TRUE(reread.has_value()) << reread.error();
+    EXPECT_EQ(reread->charts, config->charts);
+    const auto job = cli::MakeRenderJob(config->charts[0], ".");
+    ASSERT_TRUE(job.has_value()) << job.error();
+    EXPECT_EQ(job->request.options.benchmark_order, chart::BenchmarkOrder::ValueDescending);
+    EXPECT_EQ(job->request.options.custom_benchmark_order, listed_benchmarks);
+
+    const auto wrong_type = cli::ParseBatchConfig(R"({"charts": [{"input": "a.json", "benchmarkOrder": 3}]})");
+    EXPECT_FALSE(wrong_type.has_value());
 }
 
 TEST(BatchConfigTest, AppendsChartsToANewOrExistingFile)

@@ -26,6 +26,8 @@ struct ChartEntry
     std::optional<std::string> y_scale;
     std::optional<std::string> legend;
     std::optional<std::string> style;
+    std::optional<std::string> order;         // bars: "file", "name", "value-ascending" or "value-descending"
+    std::vector<std::string> benchmark_order; // bars: these benchmarks first, in this order
     std::optional<bool> horizontal;
     std::optional<bool> big_o;
     std::optional<bool> error_bars;

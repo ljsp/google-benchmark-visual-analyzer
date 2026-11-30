@@ -149,3 +149,15 @@ Choices not covered by [PLAN.md](PLAN.md), one line of reasoning each.
 - **CI runs three jobs**: Windows as before, `ubuntu-24.04` with GCC 14 and the tests under `xvfb-run` (so the PNG test draws with Mesa), and `macos-15` (ARM) with Ninja from Homebrew; the two new jobs also check that `gbva batch` writes exactly the committed images. Runner images are pinned rather than `-latest`, so a new image never changes the compiler silently.
 - **Fixtures are still generated on Windows only** (`msvc-fixtures`): the tests read the committed files, so no other platform needs to write them.
 - **VS Code's CMake tasks keep their MSVC presets**, since VS Code cannot vary a contributed task's settings per platform; "run tests" has Linux and macOS commands, two `cppdbg` launch configurations use gdb or lldb, and the README gives the batch command for Linux and macOS.
+
+## After v1: benchmark order in bar charts
+
+- **The benchmarks of a bar chart are its categories, or its series when bars are grouped by argument**: grouped by argument, the categories stay the argument values in numeric order, and reordering moves each benchmark's bars inside every group and its legend entry.
+- **A sort and a custom order work together**: `order` sorts the benchmarks (`file`, the default, so existing charts and golden files do not change; `name`; `value-ascending`; `value-descending`), and `benchmarkOrder` lists benchmarks that come first, in that order. A sort follows the data when a file is reloaded or `gbva batch` runs again; listed names absent from the chart are ignored.
+- **A benchmark with several bars ranks by their mean value**, so it has one place whatever the grouping; ties keep the file order.
+- **Names sort with their numbers compared by value** (`BM_A/64` before `BM_A/256`), because run names end in arguments and text order would put 1024 before 64.
+- **Colours stay with the benchmarks**: a series keeps the palette colour of its file order wherever it moves.
+- **In the GUI, the Query panel lists the chart's benchmarks in drawing order; dragging one writes the whole list as the custom order.** Choosing a sort, or another grouping, clears the custom order so the change shows at once; **Reset** clears it too. "Save view to config" writes both keys.
+- **A dragged benchmark moves towards the pointer's position, compared with its own row**, not by the drag distance as in the Dear ImGui demo: with the distance, a list that moves under the pointer (as it did when a line appeared above it) kept the benchmark moving to the end. The move is applied after the list is drawn, so no name appears twice in one frame.
+- **The Compare view keeps its own order** (the baseline's, then benchmarks only in the contender); this change covers the Bar view and the Counter view drawn as bars, which share the bar builder.
+- **Verified in the Linux GUI (WSLg)**: dragging `BM_StdSort` two rows down moved it two rows in the list and the chart, and choosing "Value, descending" cleared the custom order and sorted the families.

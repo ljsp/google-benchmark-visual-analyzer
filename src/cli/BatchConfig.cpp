@@ -23,7 +23,7 @@ using Field = std::optional<Value> ChartEntry::*;
 template<class Value, std::size_t KeyCount>
 using FieldKeys = std::array<std::pair<std::string_view, Field<Value>>, KeyCount>;
 
-constexpr FieldKeys<std::string, 16> text_keys = {{{"view", &ChartEntry::view},
+constexpr FieldKeys<std::string, 17> text_keys = {{{"view", &ChartEntry::view},
                                                    {"filter", &ChartEntry::filter},
                                                    {"metric", &ChartEntry::metric},
                                                    {"aggregate", &ChartEntry::aggregate},
@@ -32,6 +32,7 @@ constexpr FieldKeys<std::string, 16> text_keys = {{{"view", &ChartEntry::view},
                                                    {"yScale", &ChartEntry::y_scale},
                                                    {"legend", &ChartEntry::legend},
                                                    {"style", &ChartEntry::style},
+                                                   {"order", &ChartEntry::order},
                                                    {"title", &ChartEntry::title},
                                                    {"subtitle", &ChartEntry::subtitle},
                                                    {"xTitle", &ChartEntry::x_title},
@@ -136,6 +137,8 @@ Expected<void, std::string> ApplyKey(const std::string& key, const Json& value, 
         return ReadTextList(value, key, entry.inputs);
     if (key == "hiddenFamilies")
         return ReadTextList(value, key, entry.hidden_families);
+    if (key == "benchmarkOrder")
+        return ReadTextList(value, key, entry.benchmark_order);
     if (key == "size")
         return ReadSize(value, entry);
     if (key == "out")
@@ -195,6 +198,8 @@ Json ChartEntryToJson(const ChartEntry& entry)
     WriteFields(number_keys, entry, object);
     if (!entry.hidden_families.empty())
         object["hiddenFamilies"] = entry.hidden_families;
+    if (!entry.benchmark_order.empty())
+        object["benchmarkOrder"] = entry.benchmark_order;
     if (entry.width && entry.height)
         object["size"] = Json::array({*entry.width, *entry.height});
     if (entry.out)

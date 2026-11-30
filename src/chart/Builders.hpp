@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace gbva::constants
 {
@@ -39,6 +40,15 @@ enum class CounterStyle
     Lines
 };
 
+// How bar charts order their benchmarks: the categories, or the series when bars are grouped by argument.
+enum class BenchmarkOrder
+{
+    File,
+    Name, // numbers in names compare by value: BM_A/64 before BM_A/256
+    ValueAscending,
+    ValueDescending // by the mean of a benchmark's bars
+};
+
 // Everything the user can change about a chart besides the query. Empty titles are generated.
 struct ChartOptions
 {
@@ -57,6 +67,8 @@ struct ChartOptions
     bool show_error_bars = true;
     bool show_value_labels = false;                                      // bar, counter bars and compare charts
     double noise_threshold_percent = constants::noise_threshold_percent; // compare charts
+    BenchmarkOrder benchmark_order = BenchmarkOrder::File;               // bar and counter bar charts
+    std::vector<std::string> custom_benchmark_order; // these benchmarks first, in this order; then benchmark_order
 
     bool operator==(const ChartOptions&) const = default;
 };
@@ -76,6 +88,9 @@ Expected<ChartSpec, std::string> BuildScalingChart(const BenchmarkFile& file, co
 Expected<ChartSpec, std::string> BuildCompareChart(const BenchmarkFile& baseline, const BenchmarkFile& contender,
                                                    const ChartRequest& request);
 
+// The benchmarks of a bar chart in the order it draws them: its categories, or its series when grouped by argument.
+std::vector<std::string> ListBarBenchmarks(const ChartSpec& spec, BarGrouping grouping);
+
 // Command line and config names.
 std::optional<ChartKind> ParseChartKind(std::string_view key);
 std::string_view ChartKindKey(ChartKind kind);
@@ -87,4 +102,6 @@ std::optional<LegendPosition> ParseLegendPosition(std::string_view key);
 std::string_view LegendPositionKey(LegendPosition position);
 std::optional<CounterStyle> ParseCounterStyle(std::string_view key);
 std::string_view CounterStyleKey(CounterStyle style);
+std::optional<BenchmarkOrder> ParseBenchmarkOrder(std::string_view key);
+std::string_view BenchmarkOrderKey(BenchmarkOrder order);
 }

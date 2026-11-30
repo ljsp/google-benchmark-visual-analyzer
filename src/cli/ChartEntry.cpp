@@ -76,12 +76,13 @@ Expected<void, std::string> AssignChoice(const std::optional<std::string>& text,
 
 Expected<void, std::string> ApplyAxisOptions(const ChartEntry& entry, chart::ChartOptions& options)
 {
-    const std::array<Expected<void, std::string>, 5> results = {
+    const std::array<Expected<void, std::string>, 6> results = {
         AssignChoice(entry.group_by, options.bar_grouping, chart::ParseBarGrouping, "groupBy"),
         AssignChoice(entry.x_scale, options.x_scale, chart::ParseAxisScale, "xScale"),
         AssignChoice(entry.y_scale, options.y_scale, chart::ParseAxisScale, "yScale"),
         AssignChoice(entry.legend, options.legend_position, chart::ParseLegendPosition, "legend"),
-        AssignChoice(entry.style, options.counter_style, chart::ParseCounterStyle, "style")};
+        AssignChoice(entry.style, options.counter_style, chart::ParseCounterStyle, "style"),
+        AssignChoice(entry.order, options.benchmark_order, chart::ParseBenchmarkOrder, "order")};
     for (const Expected<void, std::string>& result : results)
     {
         if (!result)
@@ -100,6 +101,7 @@ void ApplyTextOptions(const ChartEntry& entry, chart::ChartOptions& options)
     options.show_error_bars = entry.error_bars.value_or(true);
     options.show_value_labels = entry.value_labels.value_or(false);
     options.noise_threshold_percent = entry.threshold.value_or(constants::noise_threshold_percent);
+    options.custom_benchmark_order = entry.benchmark_order;
     options.title = entry.title.value_or("");
     options.subtitle = entry.subtitle.value_or("");
     options.x_axis_title = entry.x_title.value_or("");
@@ -170,10 +172,11 @@ ChartEntry MergeEntries(const ChartEntry& defaults, const ChartEntry& entry)
     ChartEntry merged = entry;
     merged.inputs = entry.inputs.empty() ? defaults.inputs : entry.inputs;
     merged.hidden_families = entry.hidden_families.empty() ? defaults.hidden_families : entry.hidden_families;
+    merged.benchmark_order = entry.benchmark_order.empty() ? defaults.benchmark_order : entry.benchmark_order;
     for (std::optional<std::string> ChartEntry::* field :
          {&ChartEntry::view, &ChartEntry::filter, &ChartEntry::metric, &ChartEntry::aggregate, &ChartEntry::group_by,
-          &ChartEntry::x_scale, &ChartEntry::y_scale, &ChartEntry::legend, &ChartEntry::style, &ChartEntry::title,
-          &ChartEntry::subtitle, &ChartEntry::x_title, &ChartEntry::y_title, &ChartEntry::theme,
+          &ChartEntry::x_scale, &ChartEntry::y_scale, &ChartEntry::legend, &ChartEntry::style, &ChartEntry::order,
+          &ChartEntry::title, &ChartEntry::subtitle, &ChartEntry::x_title, &ChartEntry::y_title, &ChartEntry::theme,
           &ChartEntry::background, &ChartEntry::text_as, &ChartEntry::out})
     {
         merged.*field = Pick(entry.*field, defaults.*field);

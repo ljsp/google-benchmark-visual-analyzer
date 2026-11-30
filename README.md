@@ -33,6 +33,9 @@ The SVG files use the `auto` theme: they follow the reader's light or dark mode 
 - **Benchmark details and value labels**: point at a bar or at a marker of a Scaling or Counter line in the GUI to see
   its benchmark (times, throughput, counters, iterations or repetitions; baseline, contender and change in Compare),
   and write each value past its bar in the GUI, SVG and PNG (`--value-labels`, `valueLabels`).
+- **Benchmark order in bar charts**: file order, by name, or by value (ascending or descending), and any benchmark
+  dragged into place in the GUI's Query panel; the order is saved with the view (`--order`, `order`,
+  `--benchmark-order`, `benchmarkOrder`).
 - **GUI comforts**: docking layout, drag and drop, recent files, hot reload when a benchmark rewrites its JSON, dark and
   light themes, "Export view" (SVG or PNG) and "Save view to config" to turn an interactive tweak into a batch entry.
 
@@ -83,6 +86,8 @@ An unknown key is an error, so a typo never falls back to a default silently.
 | `style` | `counter` view: `lines`, `bars` |
 | `horizontal`, `bigO`, `errorBars` | `true` or `false` |
 | `valueLabels` | bars: `false`, `true` (each value written past its bar, in the axis unit) |
+| `order` | bars: `file`, `name`, `value-ascending`, `value-descending` (a benchmark with several bars ranks by their mean) |
+| `benchmarkOrder` | bars: list of benchmarks to put first, in this order; the others follow `order` |
 | `threshold` | `compare` view: noise threshold in percent (`5`) |
 | `hiddenFamilies` | list of families to leave out |
 | `title`, `subtitle`, `xTitle`, `yTitle` | text; generated when absent |
@@ -96,7 +101,9 @@ An unknown key is an error, so a typo never falls back to a default silently.
 ## GUI
 
 Open files with **File > Open** (Ctrl+O), by dropping them on the window, or from the command line. The Query panel
-edits the chart of the active tab; pointing at a bar or a marker shows the details of its benchmark. The Context panel
+edits the chart of the active tab; pointing at a bar or a marker shows the details of its benchmark. For bars, the
+**Order** choice sorts the benchmarks, and the list below it shows them in chart order: drag one to move it, and
+**Reset** returns to the sort. The Context panel
 shows the machine and warns about debug builds of Google Benchmark and CPU scaling. For **Compare**, mark a baseline
 (**B**) and a contender (**C**) in the Files panel; the first two files are used otherwise. **File > Export view** (Ctrl+E) writes the chart as SVG or PNG with the settings
 at the bottom of the Query panel. Settings, recent files and the window layout are kept in `%LOCALAPPDATA%\gbva` on
