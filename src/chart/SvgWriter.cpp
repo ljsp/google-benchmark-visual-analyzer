@@ -221,16 +221,33 @@ void AppendLines(SvgDocument& document, std::string_view text)
     }
 }
 
-void WriteStyle(SvgDocument& document, const Theme& theme, bool follows_color_scheme)
+// The areas that carry tooltips are invisible until hovered, then shaded like the GUI's hovered slot.
+std::string HoverRules()
+{
+    return std::format(".gbva-hit{{fill-opacity:0}}\n.gbva-hit:hover{{fill-opacity:{}}}\n", Fmt(hover_band_alpha));
+}
+
+std::string HoverColorRule(const Theme& theme)
+{
+    return std::format(".gbva-hit{{fill:{}}}\n", ToHex(theme.text));
+}
+
+void WriteStyle(SvgDocument& document, const Theme& theme, const SvgOptions& options)
 {
     document.OpenElement("style");
     AppendLines(document, StructureRules(theme));
+    if (options.includes_tooltips)
+        AppendLines(document, HoverRules());
     AppendLines(document, ColorRules(theme));
-    if (follows_color_scheme)
+    if (options.includes_tooltips)
+        AppendLines(document, HoverColorRule(theme));
+    if (options.theme == ThemeKind::Auto)
     {
         document.AppendLine("@media (prefers-color-scheme: dark) {");
         document.Indent();
         AppendLines(document, ColorRules(DarkVariant(theme)));
+        if (options.includes_tooltips)
+            AppendLines(document, HoverColorRule(DarkVariant(theme)));
         document.Outdent();
         document.AppendLine("}");
     }
@@ -455,6 +472,84 @@ void WriteValueLabels(SvgDocument& document, const ChartSpec& spec, const ChartL
     document.CloseElement("g");
 }
 
+// The benchmark, then one "name: value" line per detail, as in the GUI. A character reference for each line break
+// keeps the element on one line of the file.
+std::string TooltipText(const Point& point)
+{
+    std::string text = EscapeXml(point.benchmark_name);
+    for (const Detail& detail : point.details)
+    {
+        text += std::format("&#10;{}: {}", EscapeXml(detail.name), EscapeXml(detail.value));
+    }
+    return text;
+}
+
+void WriteHitArea(SvgDocument& document, std::string_view tag, std::string_view geometry, const Point& point)
+{
+    document.AppendLine(
+        std::format(R"(<{0} class="gbva-hit" {1}><title>{2}</title></{0}>)", tag, geometry, TooltipText(point)));
+}
+
+// The whole slot of each bar along the value axis, so that short bars are as easy to point at as long ones.
+void WriteBarHitAreas(SvgDocument& document, const ChartSpec& spec, const ChartLayout& layout)
+{
+    const bool is_horizontal = spec.horizontal_bars;
+    const AxisMap& category_map = is_horizontal ? layout.left_axis.map : layout.bottom_axis.map;
+    const Rect& plot = layout.plot_area;
+    std::size_t bar_series_index = 0;
+    for (const Series& series : spec.series)
+    {
+        if (series.kind != SeriesKind::Bars)
+            continue;
+        const BarSlot slot = BarSlotForSeries(spec, bar_series_index);
+        ++bar_series_index;
+        for (const Point& point : series.points)
+        {
+            if (point.benchmark_name.empty())
+                continue;
+            const double center = point.x + slot.offset;
+            const double band_start = category_map.ToPixel(center - slot.width / 2.0);
+            const double band_end = category_map.ToPixel(center + slot.width / 2.0);
+            const Rect area = is_horizontal ? BarRectangle(band_start, band_end, plot.left, plot.Right(), true)
+                                            : BarRectangle(band_start, band_end, plot.Bottom(), plot.top, false);
+            WriteHitArea(document, "rect",
+                         std::format(R"(x="{}" y="{}" width="{}" height="{}")", Fmt(area.left), Fmt(area.top),
+                                     Fmt(area.width), Fmt(area.height)),
+                         point);
+        }
+    }
+}
+
+// Fitted curves have no markers, and no benchmark behind their points, so they get no tooltip.
+void WriteMarkerHitAreas(SvgDocument& document, const ChartSpec& spec, const ChartLayout& layout, const Theme& theme)
+{
+    const double radius = theme.label_font_size * marker_hover_distance_font_sizes;
+    for (const Series& series : spec.series)
+    {
+        if (series.kind != SeriesKind::LineWithMarkers)
+            continue;
+        for (const Point& point : series.points)
+        {
+            if (point.benchmark_name.empty())
+                continue;
+            WriteHitArea(document, "circle",
+                         std::format(R"(cx="{}" cy="{}" r="{}")", Fmt(layout.bottom_axis.map.ToPixel(point.x)),
+                                     Fmt(layout.left_axis.map.ToPixel(point.y)), Fmt(radius)),
+                         point);
+        }
+    }
+}
+
+// Above the bars, lines and value labels, so that they receive the pointer; below the legend, which stays readable.
+void WriteTooltips(SvgDocument& document, const ChartSpec& spec, const ChartLayout& layout, const Theme& theme,
+                   std::string_view id)
+{
+    document.OpenElement(std::format(R"svg(g class="gbva-hover" clip-path="url(#{}-plot)")svg", id));
+    WriteBarHitAreas(document, spec, layout);
+    WriteMarkerHitAreas(document, spec, layout, theme);
+    document.CloseElement("g");
+}
+
 void WriteAxisLines(SvgDocument& document, const ChartLayout& layout)
 {
     const Rect& plot = layout.plot_area;
@@ -584,7 +679,7 @@ std::string WriteSvg(const ChartSpec& spec, const SvgOptions& options)
 
     SvgDocument document(font, options.text_mode);
     WriteHeader(document, spec, options, id);
-    WriteStyle(document, theme, options.theme == ThemeKind::Auto);
+    WriteStyle(document, theme, options);
     WriteClipPath(document, layout, id);
     if (!options.transparent_background)
     {
@@ -594,6 +689,8 @@ std::string WriteSvg(const ChartSpec& spec, const SvgOptions& options)
     WriteGrid(document, layout);
     WriteSeries(document, spec, layout, theme, id);
     WriteValueLabels(document, spec, layout, theme, font);
+    if (options.includes_tooltips)
+        WriteTooltips(document, spec, layout, theme, id);
     WriteAxisLines(document, layout);
     WriteTickLabels(document, layout, theme, font);
     WriteAxisTitles(document, layout, theme, font);

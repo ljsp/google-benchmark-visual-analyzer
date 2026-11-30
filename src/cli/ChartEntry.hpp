@@ -43,6 +43,7 @@ struct ChartEntry
     std::optional<std::string> theme;
     std::optional<std::string> background; // "transparent" or "opaque"
     std::optional<std::string> text_as;    // "text" or "paths"
+    std::optional<bool> tooltips;          // SVG: the details of each bar and marker when pointed at
     std::optional<double> scale;           // PNG pixels per SVG pixel
     std::optional<std::string> out;
 

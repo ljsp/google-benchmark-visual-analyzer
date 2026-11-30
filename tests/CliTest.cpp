@@ -187,6 +187,24 @@ TEST(BatchConfigTest, ReadsAndWritesValueLabels)
     EXPECT_TRUE(job->request.options.show_value_labels);
 }
 
+TEST(BatchConfigTest, ReadsAndWritesTooltips)
+{
+    const auto config =
+        cli::ParseBatchConfig(R"({"defaults": {"tooltips": true}, "charts": [{"input": "a.json", "out": "a.svg"}]})");
+    ASSERT_TRUE(config.has_value()) << config.error();
+    EXPECT_EQ(config->defaults.tooltips, true);
+
+    const auto reread = cli::ParseBatchConfig(cli::WriteBatchConfig(*config));
+    ASSERT_TRUE(reread.has_value()) << reread.error();
+    EXPECT_EQ(reread->defaults, config->defaults);
+    const auto job = cli::MakeRenderJob(cli::MergeEntries(config->defaults, config->charts[0]), ".");
+    ASSERT_TRUE(job.has_value()) << job.error();
+    EXPECT_TRUE(job->image_options.includes_tooltips);
+    const auto default_job = cli::MakeRenderJob(config->charts[0], ".");
+    ASSERT_TRUE(default_job.has_value()) << default_job.error();
+    EXPECT_FALSE(default_job->image_options.includes_tooltips);
+}
+
 TEST(BatchConfigTest, ReadsAndWritesTheBenchmarkOrder)
 {
     const auto config = cli::ParseBatchConfig(R"({"charts": [{"input": "a.json", "out": "a.svg",

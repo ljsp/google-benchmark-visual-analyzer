@@ -77,6 +77,7 @@ chart::SvgOptions MakeSvgOptions(const ExportSettings& settings)
     options.theme = settings.theme;
     options.transparent_background = settings.is_transparent;
     options.text_mode = settings.text_mode;
+    options.includes_tooltips = settings.includes_tooltips;
     return options;
 }
 
@@ -108,6 +109,8 @@ cli::ChartEntry DescribeExportSettings(const ExportSettings& settings)
     defaults.theme = chart::ThemeKindKey(settings.theme);
     defaults.background = settings.is_transparent ? "transparent" : "opaque";
     defaults.text_as = chart::TextModeKey(settings.text_mode);
+    if (settings.includes_tooltips)
+        defaults.tooltips = true;
     return defaults;
 }
 

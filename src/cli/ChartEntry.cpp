@@ -152,6 +152,7 @@ Expected<chart::SvgOptions, std::string> MakeImageOptions(const ChartEntry& entr
     options.theme = *theme;
     options.text_mode = *text_mode;
     options.transparent_background = background == "transparent";
+    options.includes_tooltips = entry.tooltips.value_or(false);
     return options;
 }
 
@@ -186,7 +187,8 @@ ChartEntry MergeEntries(const ChartEntry& defaults, const ChartEntry& entry)
         merged.*field = Pick(entry.*field, defaults.*field);
     }
     for (std::optional<bool> ChartEntry::* field :
-         {&ChartEntry::horizontal, &ChartEntry::big_o, &ChartEntry::error_bars, &ChartEntry::value_labels})
+         {&ChartEntry::horizontal, &ChartEntry::big_o, &ChartEntry::error_bars, &ChartEntry::value_labels,
+          &ChartEntry::tooltips})
     {
         merged.*field = Pick(entry.*field, defaults.*field);
     }

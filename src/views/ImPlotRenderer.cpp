@@ -25,8 +25,6 @@ constexpr std::size_t log_tick_minimum = 3;
 constexpr float font_sizes_per_log_tick = 5.0F;
 constexpr float value_label_gap_font_sizes = 0.3F;
 constexpr float value_label_edge_margin_font_sizes = 0.8F;
-constexpr float hover_band_alpha = 0.12F;
-constexpr float marker_hover_distance_font_sizes = 0.8F;
 constexpr float hovered_marker_ring_ratio = 2.0F;
 
 // Few enough power-of-two ticks that their labels never touch, whatever the plot width.
@@ -294,7 +292,7 @@ void HighlightBarSlot(const chart::BarHit& hit, bool is_horizontal, const chart:
     const ImVec2 bottom_right(std::max(first_corner.x, second_corner.x), std::max(first_corner.y, second_corner.y));
     ImPlot::PushPlotClipRect();
     ImPlot::GetPlotDrawList()->AddRectFilled(top_left, bottom_right,
-                                             ImGui::GetColorU32(ToImVec4(theme.text, hover_band_alpha)));
+                                             ImGui::GetColorU32(ToImVec4(theme.text, chart::hover_band_alpha)));
     ImPlot::PopPlotClipRect();
 }
 
@@ -344,7 +342,7 @@ void DrawHoveredMarker(const chart::ChartSpec& spec, const chart::Theme& theme)
     };
     const ImVec2 pointer = ImGui::GetMousePos();
     const chart::Point* point = chart::FindMarkerNear(
-        spec, {pointer.x, pointer.y}, ImGui::GetFontSize() * marker_hover_distance_font_sizes, to_pixel);
+        spec, {pointer.x, pointer.y}, ImGui::GetFontSize() * chart::marker_hover_distance_font_sizes, to_pixel);
     if (point == nullptr)
         return;
     ImPlot::PushPlotClipRect();

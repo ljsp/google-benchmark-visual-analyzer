@@ -67,7 +67,8 @@ struct ExportSettings
     chart::ThemeKind theme = chart::ThemeKind::Auto;
     bool is_transparent = true;
     chart::TextMode text_mode = chart::TextMode::Text;
-    double pixel_scale = 2.0; // PNG pixels per SVG pixel
+    bool includes_tooltips = false; // SVG only
+    double pixel_scale = 2.0;       // PNG pixels per SVG pixel
     std::optional<std::filesystem::path> last_export_path;
 };
 

@@ -26,6 +26,7 @@ struct RenderArguments
     bool hides_big_o = false;
     bool hides_error_bars = false;
     bool shows_value_labels = false;
+    bool includes_tooltips = false;
 };
 
 void AddQueryOptions(CLI::App& render_command, cli::ChartEntry& entry)
@@ -71,6 +72,8 @@ void AddImageOptions(CLI::App& render_command, RenderArguments& arguments)
     render_command.add_option("--theme", entry.theme, "auto, publication, light or dark (default: auto)");
     render_command.add_option("--background", entry.background, "transparent or opaque (default: transparent)");
     render_command.add_option("--text-as", entry.text_as, "SVG text: text or paths (default: text)");
+    render_command.add_flag("--tooltips", arguments.includes_tooltips,
+                            "SVG: show the details of each bar and marker when pointed at");
     render_command.add_option("--scale", entry.scale, "PNG pixels per SVG pixel (default: 1)");
     render_command.add_option("--out,-o", entry.out, "output file, .svg or .png")->required();
 }
@@ -86,6 +89,8 @@ Expected<cli::ChartEntry, std::string> CompleteEntry(const RenderArguments& argu
         entry.error_bars = false;
     if (arguments.shows_value_labels)
         entry.value_labels = true;
+    if (arguments.includes_tooltips)
+        entry.tooltips = true;
     if (!arguments.size_text.empty())
     {
         const auto size = cli::ParseImageSize(arguments.size_text);

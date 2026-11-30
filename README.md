@@ -32,7 +32,9 @@ The SVG files use the `auto` theme: they follow the reader's light or dark mode 
   stable element order. Two runs write identical bytes, so charts diff cleanly in git.
 - **Benchmark details and value labels**: point at a bar or at a marker of a Scaling or Counter line in the GUI to see
   its benchmark (times, throughput, counters, iterations or repetitions; baseline, contender and change in Compare),
-  and write each value past its bar in the GUI, SVG and PNG (`--value-labels`, `valueLabels`).
+  and write each value past its bar in the GUI, SVG and PNG (`--value-labels`, `valueLabels`). SVG files can carry the
+  same details as tooltips (`--tooltips`, `tooltips`, or "Tooltips (SVG)" in the GUI's export settings); browsers show
+  them when the SVG is inlined in the page, embedded with `<object>` or opened directly, but not through `<img>`.
 - **Benchmark order in bar charts**: file order, by name, or by value (ascending or descending), and any benchmark
   dragged into place in the GUI's Query panel; the order is saved with the view (`--order`, `order`,
   `--benchmark-order`, `benchmarkOrder`).
@@ -96,6 +98,7 @@ An unknown key is an error, so a typo never falls back to a default silently.
 | `theme` | `auto`, `publication`, `light`, `dark` |
 | `background` | `transparent`, `opaque` |
 | `textAs` | `text`, `paths` (glyph outlines: identical without the font installed) |
+| `tooltips` | SVG: `false`, `true` (the details of each bar and marker when pointed at; not through `<img>`) |
 | `scale` | PNG pixels per SVG pixel (`1`) |
 
 ## GUI

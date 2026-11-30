@@ -41,10 +41,11 @@ constexpr FieldKeys<std::string, 17> text_keys = {{{"view", &ChartEntry::view},
                                                    {"background", &ChartEntry::background},
                                                    {"textAs", &ChartEntry::text_as}}};
 constexpr FieldKeys<int, 1> integer_keys = {{{"xArg", &ChartEntry::x_argument}}};
-constexpr FieldKeys<bool, 4> flag_keys = {{{"horizontal", &ChartEntry::horizontal},
+constexpr FieldKeys<bool, 5> flag_keys = {{{"horizontal", &ChartEntry::horizontal},
                                            {"bigO", &ChartEntry::big_o},
                                            {"errorBars", &ChartEntry::error_bars},
-                                           {"valueLabels", &ChartEntry::value_labels}}};
+                                           {"valueLabels", &ChartEntry::value_labels},
+                                           {"tooltips", &ChartEntry::tooltips}}};
 constexpr FieldKeys<double, 2> number_keys = {{{"threshold", &ChartEntry::threshold}, {"scale", &ChartEntry::scale}}};
 
 template<class Value>

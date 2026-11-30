@@ -5,12 +5,16 @@
 #include "chart/Builders.hpp"
 #include "chart/SvgWriter.hpp"
 #include "chart/TextMetrics.hpp"
+#include "core/Units.hpp"
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <fstream>
+#include <string>
+#include <string_view>
 
 namespace gbva::tests
 {
@@ -41,6 +45,23 @@ chart::SvgOptions MakeSvgOptions(chart::ThemeKind theme, bool is_transparent,
     options.transparent_background = is_transparent;
     options.text_mode = text_mode;
     return options;
+}
+
+chart::SvgOptions WithTooltips(chart::SvgOptions options)
+{
+    options.includes_tooltips = true;
+    return options;
+}
+
+std::size_t CountOccurrences(std::string_view text, std::string_view searched_text)
+{
+    std::size_t occurrences = 0;
+    for (std::size_t position = text.find(searched_text); position != std::string_view::npos;
+         position = text.find(searched_text, position + 1))
+    {
+        ++occurrences;
+    }
+    return occurrences;
 }
 
 chart::ChartRequest RepeatedBars()
@@ -112,6 +133,10 @@ std::vector<GoldenCase> GoldenCases()
         {"bar_value_labels_auto", "repetitions.json", LabelledBars, MakeSvgOptions(chart::ThemeKind::Auto, true)},
         {"bar_horizontal_value_labels_light", "scaling.json", LabelledHorizontalBars,
          MakeSvgOptions(chart::ThemeKind::Light, false)},
+        {"bar_tooltips_auto", "repetitions.json", RepeatedBars,
+         WithTooltips(MakeSvgOptions(chart::ThemeKind::Auto, true))},
+        {"scaling_tooltips_auto", "scaling.json", ScalingLines,
+         WithTooltips(MakeSvgOptions(chart::ThemeKind::Auto, true))},
     };
 }
 
@@ -252,6 +277,60 @@ TEST(SvgWriterTest, FollowsTheColorSchemeOnlyWithTheAutoTheme)
               std::string::npos);
     EXPECT_EQ(chart::WriteSvg(*spec, MakeSvgOptions(chart::ThemeKind::Light, true)).find("prefers-color-scheme"),
               std::string::npos);
+}
+
+TEST(SvgWriterTest, WritesTooltipsOnlyWhenAsked)
+{
+    const BenchmarkFile file = LoadFixture("scaling.json");
+    const auto spec = chart::BuildChart(file, HorizontalBars());
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    const std::string plain_svg = chart::WriteSvg(*spec, MakeSvgOptions(chart::ThemeKind::Auto, true));
+    const std::string svg = chart::WriteSvg(*spec, WithTooltips(MakeSvgOptions(chart::ThemeKind::Auto, true)));
+
+    // Only the chart's own title, and no hover rules, without the option.
+    EXPECT_EQ(CountOccurrences(plain_svg, "<title"), 1U);
+    EXPECT_EQ(plain_svg.find("gbva-hit"), std::string::npos);
+    constexpr std::size_t bar_count = 6;
+    EXPECT_EQ(CountOccurrences(svg, R"(<rect class="gbva-hit")"), bar_count);
+    EXPECT_EQ(CountOccurrences(svg, "<title"), bar_count + 1);
+    EXPECT_NE(svg.find(".gbva-hit:hover{"), std::string::npos);
+}
+
+// The same text as the GUI's tooltip: the benchmark, then one line per detail.
+TEST(SvgWriterTest, WritesTheDetailsOfEachBarInItsTooltip)
+{
+    const BenchmarkFile file = LoadFixture("scaling.json");
+    const auto spec = chart::BuildChart(file, HorizontalBars());
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    const std::string svg = chart::WriteSvg(*spec, WithTooltips(MakeSvgOptions(chart::ThemeKind::Light, true)));
+
+    const BenchmarkRun* run = FindRunByName(file, "BM_StdSort/4096");
+    ASSERT_NE(run, nullptr);
+    const std::string expected_start =
+        "<title>BM_StdSort/4096&#10;CPU time: " + FormatDuration(run->cpu_time_nanoseconds) +
+        "&#10;Real time: " + FormatDuration(run->real_time_nanoseconds) +
+        "&#10;Iterations: " + std::to_string(run->iteration_count);
+    EXPECT_NE(svg.find(expected_start), std::string::npos) << expected_start;
+}
+
+// Fitted complexity curves have no markers, so they have no tooltips either, as in the GUI.
+TEST(SvgWriterTest, WritesTooltipsOnMarkersButNotOnFittedCurves)
+{
+    const BenchmarkFile file = LoadFixture("scaling.json");
+    const auto spec = chart::BuildChart(file, ScalingLines());
+    ASSERT_TRUE(spec.has_value()) << spec.error();
+    const std::string svg = chart::WriteSvg(*spec, WithTooltips(MakeSvgOptions(chart::ThemeKind::Auto, true)));
+
+    std::size_t marker_count = 0;
+    for (const chart::Series& series : spec->series)
+    {
+        if (series.kind == chart::SeriesKind::LineWithMarkers)
+            marker_count += series.points.size();
+    }
+    ASSERT_GT(marker_count, 0U);
+    ASSERT_TRUE(std::ranges::any_of(spec->series, &chart::Series::is_dashed));
+    EXPECT_EQ(CountOccurrences(svg, R"(<circle class="gbva-hit")"), marker_count);
+    EXPECT_EQ(CountOccurrences(svg, "<title"), marker_count + 1);
 }
 
 TEST(TextMetricsTest, MeasuresTheEmbeddedFont)

@@ -31,6 +31,9 @@ struct SvgOptions
     ThemeKind theme = ThemeKind::Auto;
     bool transparent_background = true;
     TextMode text_mode = TextMode::Text;
+    // A <title> over each bar's slot and around each marker, which browsers show as a tooltip when the SVG is inlined
+    // in a page or opened directly (not through <img>).
+    bool includes_tooltips = false;
 };
 
 // Deterministic: the same chart and options always give the same bytes.

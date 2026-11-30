@@ -12,6 +12,11 @@ namespace gbva::chart
 {
 constexpr std::uint8_t opaque_alpha = 255;
 
+// Shared by the GUI and the tooltips of SVG files: the opacity of the text colour over a hovered bar's slot, and how
+// near the pointer must be to a marker, in font sizes.
+constexpr float hover_band_alpha = 0.12F;
+constexpr float marker_hover_distance_font_sizes = 0.8F;
+
 struct Color
 {
     std::uint8_t red = 0;

@@ -297,6 +297,9 @@ void DrawExportOptions(ExportSettings& settings)
     DrawChoiceCombo("Theme", settings.theme, theme_choices);
     ImGui::Checkbox("Transparent background", &settings.is_transparent);
     DrawChoiceCombo("Text", settings.text_mode, text_mode_choices);
+    ImGui::Checkbox("Tooltips (SVG)", &settings.includes_tooltips);
+    ImGui::SetItemTooltip("Each bar and marker shows its benchmark when pointed at, where the page inlines the SVG or "
+                          "opens it directly (not in an <img>)");
     ImGui::InputDouble("PNG scale", &settings.pixel_scale, 0.5, 1.0, "%.1f");
     settings.pixel_scale = std::clamp(settings.pixel_scale, smallest_pixel_scale, largest_pixel_scale);
 }
