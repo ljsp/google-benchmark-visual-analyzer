@@ -26,6 +26,14 @@ std::vector<std::string_view> SplitRunName(std::string_view run_name);
 // "BM_Sort_BigO" with aggregate "BigO" gives "BM_Sort"; for files written before run_name existed.
 std::string_view RemoveAggregateSuffix(std::string_view name, std::string_view aggregate_name);
 
-// Parses a whole segment as a number ("64", "-1", "0.500"); nothing else may follow it.
+// Parses a whole segment as a decimal number ("64", "-1", "0.500", "1e3"); nothing else may follow it,
+// and infinities, NaN, a leading '+' or spaces are not numbers.
 std::optional<double> ParseNumber(std::string_view text);
+
+namespace detail
+{
+// ParseNumber where the standard library has no floating-point std::from_chars (Apple's libc++): the same
+// syntax, read through a stream in the classic locale. Declared here so that every platform tests it.
+std::optional<double> ParseNumberWithStream(std::string_view text);
+}
 }

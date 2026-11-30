@@ -36,6 +36,29 @@
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "preLaunchTask": "build"
+    },
+    {
+      // Linux and macOS: gdb or lldb through the C/C++ extension, on the debug preset of the platform.
+      "name": "GUI with sample fixture (gdb, lldb)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/linux-debug/bin/gbva",
+      "linux": { "MIMode": "gdb" },
+      "osx": { "program": "${workspaceFolder}/build/macos-debug/bin/gbva", "MIMode": "lldb" },
+      "args": ["tests/fixtures/scaling.json"],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "build"
+    },
+    {
+      "name": "Unit tests (gdb, lldb)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/linux-debug/bin/gbva_tests",
+      "linux": { "MIMode": "gdb" },
+      "osx": { "program": "${workspaceFolder}/build/macos-debug/bin/gbva_tests", "MIMode": "lldb" },
+      "args": ["--gtest_break_on_failure"],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "build"
     }
   ]
 }

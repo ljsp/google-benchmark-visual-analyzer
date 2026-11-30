@@ -30,4 +30,11 @@ target_compile_definitions(gbva_tests PRIVATE
     _CRT_SECURE_NO_WARNINGS
 )
 
-gtest_discover_tests(gbva_tests DISCOVERY_MODE PRE_TEST)
+if(GBVA_ASAN AND NOT MSVC)
+    # MSVC's AddressSanitizer has no leak checker; LeakSanitizer elsewhere needs to skip leaks in the GL driver.
+    gtest_discover_tests(gbva_tests DISCOVERY_MODE PRE_TEST
+        PROPERTIES ENVIRONMENT "LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp"
+    )
+else()
+    gtest_discover_tests(gbva_tests DISCOVERY_MODE PRE_TEST)
+endif()

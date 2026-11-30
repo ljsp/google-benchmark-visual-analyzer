@@ -7,6 +7,8 @@ Charts for [Google Benchmark](https://github.com/google/benchmark) results. `gbv
 - **a command line** that writes website-ready **SVG** files (transparent background, light and dark mode from one
   file) and PNG as a fallback, so one command regenerates every chart of a page.
 
+It builds on Windows (MSVC), Linux (GCC) and macOS (Apple Clang), and writes the same SVG bytes on all three.
+
 Every image below was written by `gbva batch site-charts.json` from the test fixtures in this repository.
 
 | Scaling with a complexity fit | Before and after |
@@ -97,13 +99,20 @@ Open files with **File > Open** (Ctrl+O), by dropping them on the window, or fro
 edits the chart of the active tab; pointing at a bar or a marker shows the details of its benchmark. The Context panel
 shows the machine and warns about debug builds of Google Benchmark and CPU scaling. For **Compare**, mark a baseline
 (**B**) and a contender (**C**) in the Files panel; the first two files are used otherwise. **File > Export view** (Ctrl+E) writes the chart as SVG or PNG with the settings
-at the bottom of the Query panel. Settings, recent files and the window layout are kept in `%LOCALAPPDATA%\gbva`.
+at the bottom of the Query panel. Settings, recent files and the window layout are kept in `%LOCALAPPDATA%\gbva` on
+Windows, `$XDG_CONFIG_HOME/gbva` (by default `~/.config/gbva`) on Linux and `~/Library/Application Support/gbva` on
+macOS.
 
 ## Build, test and run
 
-Prerequisites: Windows with Visual Studio 2022 or 2026 (or its Build Tools) and the workload "Desktop development
-with C++", which brings MSVC, CMake and Ninja; Git. VS Code with the recommended extensions (CMake Tools, clangd,
-C/C++ for the debugger) is optional.
+Every platform builds from `CMakePresets.json`; the dependencies download once, at the first configure, into a shared
+CPM cache. VS Code with the recommended extensions (CMake Tools, clangd, C/C++ for the debugger) is optional on all
+three: CMake Tools lists the presets of the current platform.
+
+### Windows
+
+Prerequisites: Visual Studio 2022 or 2026 (or its Build Tools) and the workload "Desktop development with C++", which
+brings MSVC, CMake and Ninja; Git.
 
 From a **Developer PowerShell for Visual Studio** (the presets use its environment instead of loading one):
 
@@ -119,6 +128,46 @@ AddressSanitizer, `-DGBVA_WARNINGS_AS_ERRORS=ON` for `/WX` as in CI. In VS Code,
 loads the developer environment itself: build with Ctrl+Shift+B, debug with the configurations in
 `.vscode/launch.json`, and run the tasks "run tests", "regenerate fixtures" and "render website images".
 
+### Linux
+
+Prerequisites: GCC 14 (GCC 13 may work but is not tested), CMake 3.24 or newer, Ninja, Git, and the headers GLFW
+(X11 and Wayland) and the GTK 3 file dialog build against. On Ubuntu 24.04:
+
+```sh
+sudo apt install g++-14 cmake ninja-build git pkg-config libgtk-3-dev libx11-dev libxrandr-dev libxinerama-dev \
+    libxcursor-dev libxi-dev libwayland-dev libxkbcommon-dev wayland-protocols libgl1-mesa-dev
+cmake --preset linux-debug             # dependencies download once into ~/.cache/CPM
+cmake --build --preset linux-debug
+ctest --preset linux-debug
+./build/linux-debug/bin/gbva
+```
+
+Add `-DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_C_COMPILER=gcc-14` to the configure command when `g++` is an older version.
+`linux-release` is the release preset; `-DGBVA_ASAN=ON` adds AddressSanitizer and LeakSanitizer, and
+`-DGBVA_WARNINGS_AS_ERRORS=ON` adds `-Werror`. Without a display, the PNG test skips itself; CI runs the tests under
+`xvfb-run` so that it draws with Mesa.
+
+### macOS
+
+Prerequisites: macOS 13.3 or newer with the Xcode command line tools (Apple Clang), CMake 3.24 or newer and Ninja,
+for example from Homebrew (`brew install cmake ninja`).
+
+```sh
+cmake --preset macos-debug             # dependencies download once into ~/.cache/CPM
+cmake --build --preset macos-debug
+ctest --preset macos-debug
+./build/macos-debug/bin/gbva
+```
+
+`macos-release` is the release preset. The build targets macOS 13.3, the first version whose C++ library can format
+floating-point numbers with `std::format`.
+
+On Linux and macOS, the "render website images" task is `./build/linux-release/bin/gbva batch site-charts.json` (or
+`macos-release`) after a release build, and the debug configurations of `.vscode/launch.json` ending in "(gdb, lldb)"
+use the debugger of the platform.
+
+### Golden files
+
 Golden SVG tests compare charts with `tests/golden/*.svg` byte for byte. After an intended change, set
 `GBVA_UPDATE_GOLDEN=1`, run the tests, and review the diff of the golden files before committing.
 
@@ -126,8 +175,8 @@ Golden SVG tests compare charts with `tests/golden/*.svg` byte for byte. After a
 
 `tests/fixtures/*.json` are real Google Benchmark outputs, committed so the tests never depend on timing. Each comes
 from a program in [samples/](samples/); together they cover every feature of the JSON format the parser handles, and
-`compare_before.json`/`compare_after.json` differ in known ways for the Compare view. To regenerate them (about 30
-seconds), run the VS Code task "regenerate fixtures", or:
+`compare_before.json`/`compare_after.json` differ in known ways for the Compare view. They are generated on Windows;
+to regenerate them (about 30 seconds), run the VS Code task "regenerate fixtures", or:
 
 ```powershell
 cmake --preset msvc-fixtures
@@ -144,7 +193,7 @@ change the timings, so regenerate the golden SVGs and the README images (`gbva b
 | `src/core` | `gbva_core`: model, JSON and run-name parsing, units, queries, comparisons; no UI |
 | `src/chart` | `gbva_chart`: `ChartSpec`, builders, ticks, layout, text metrics, SVG writer; no ImGui or OpenGL |
 | `src/views` | `gbva_views`: the ImPlot renderer and the run table |
-| `src/platform` | `gbva_platform`: window, OpenGL, offscreen framebuffer, PNG, dialogs; the only Win32 code |
+| `src/platform` | `gbva_platform`: window, OpenGL, offscreen framebuffer, PNG, dialogs; the only operating-system code (Win32 and POSIX) |
 | `src/cli` | `gbva_cli`: render jobs, batch config, PNG rendering |
 | `src/app` | the GUI shell |
 | `samples`, `tests` | fixture programs; GoogleTest suite, fixtures and golden SVGs |

@@ -25,3 +25,8 @@ target_include_directories(imgui SYSTEM PUBLIC
 )
 target_compile_features(imgui PUBLIC cxx_std_20)
 target_link_libraries(imgui PUBLIC glfw OpenGL::GL)
+
+if(APPLE)
+    # macOS marks every OpenGL function deprecated; without this, each call is a warning.
+    target_compile_definitions(imgui PUBLIC GL_SILENCE_DEPRECATION)
+endif()

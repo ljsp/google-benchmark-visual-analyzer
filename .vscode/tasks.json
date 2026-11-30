@@ -14,6 +14,8 @@
       "label": "run tests",
       "type": "shell",
       "command": "ctest --preset msvc-debug --output-on-failure",
+      "linux": { "command": "ctest --preset linux-debug --output-on-failure" },
+      "osx": { "command": "ctest --preset macos-debug --output-on-failure" },
       "group": "test",
       "problemMatcher": []
     },

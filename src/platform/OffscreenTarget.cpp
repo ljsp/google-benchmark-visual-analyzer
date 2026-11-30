@@ -2,12 +2,19 @@
 
 #include "core/Paths.hpp"
 
-// windows.h defines APIENTRY before GLFW includes gl.h, so the function pointer types below can use it.
+// APIENTRY is the calling convention of OpenGL functions. windows.h defines it before GLFW includes gl.h;
+// elsewhere gl.h may leave it undefined, and every function uses the default convention.
+#if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#endif
 
 #include <GLFW/glfw3.h>
+
+#if !defined(APIENTRY)
+#define APIENTRY
+#endif
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_STATIC
@@ -81,8 +88,6 @@ FramebufferFunctions LoadFramebufferFunctions()
     return functions;
 }
 
-constexpr int opengl_major_version = 3;
-constexpr int opengl_minor_version = 3;
 constexpr int hidden_window_size = 64;
 constexpr int bytes_per_pixel = 4;
 constexpr std::size_t alpha_offset = 3;
@@ -127,14 +132,13 @@ OffscreenContext::~OffscreenContext() = default;
 Expected<std::unique_ptr<OffscreenContext>, std::string> OffscreenContext::Acquire()
 {
     auto context = std::make_unique<OffscreenContext>(CreationKey{});
+    // Without a display (a Linux server, a CI runner), GLFW itself cannot start.
     if (!context->glfw_session.IsInitialized())
-        return Unexpected(std::string("GLFW could not be initialised"));
+        return Unexpected(std::string("no OpenGL context is available for PNG rendering: GLFW could not start"));
     if (glfwGetCurrentContext() != nullptr)
         return context;
 
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, opengl_major_version);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, opengl_minor_version);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    HintOpenGl33CoreContext();
     glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
     context->hidden_window.reset(glfwCreateWindow(hidden_window_size, hidden_window_size, "gbva", nullptr, nullptr));
     if (!context->hidden_window)

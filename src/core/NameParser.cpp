@@ -3,7 +3,10 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <locale>
 #include <memory>
+#include <sstream>
+#include <string>
 #include <system_error>
 
 namespace gbva
@@ -17,6 +20,48 @@ constexpr std::array<std::string_view, 8> modifier_keys = {"min_time",     "min_
 bool IsModifierKey(std::string_view key)
 {
     return std::ranges::find(modifier_keys, key) != modifier_keys.end();
+}
+
+// Moves position past the digits found there and returns how many there were.
+std::size_t SkipDigits(std::string_view text, std::size_t& position)
+{
+    const std::size_t start_position = position;
+    while (position < text.size() && text[position] >= '0' && text[position] <= '9')
+    {
+        ++position;
+    }
+    return position - start_position;
+}
+
+bool IsCharacterAt(std::string_view text, std::size_t position, std::string_view characters)
+{
+    return position < text.size() && characters.find(text[position]) != std::string_view::npos;
+}
+
+// -12, 0.500, .5, 1e3: what a numeric run-name segment looks like. std::from_chars would also read "inf"
+// and "nan", and a stream a leading '+', spaces or, with libc++, hexadecimal.
+bool HasDecimalNumberSyntax(std::string_view text)
+{
+    std::size_t position = 0;
+    if (IsCharacterAt(text, position, "-"))
+        ++position;
+    std::size_t mantissa_digit_count = SkipDigits(text, position);
+    if (IsCharacterAt(text, position, "."))
+    {
+        ++position;
+        mantissa_digit_count += SkipDigits(text, position);
+    }
+    if (mantissa_digit_count == 0)
+        return false;
+    if (IsCharacterAt(text, position, "eE"))
+    {
+        ++position;
+        if (IsCharacterAt(text, position, "+-"))
+            ++position;
+        if (SkipDigits(text, position) == 0)
+            return false;
+    }
+    return position == text.size();
 }
 
 void AddSegment(std::string_view segment, ParsedRunName& parsed_name)
@@ -49,9 +94,9 @@ void AddSegment(std::string_view segment, ParsedRunName& parsed_name)
 
 std::optional<double> ParseNumber(std::string_view text)
 {
-    if (text.empty())
+    if (!HasDecimalNumberSyntax(text))
         return std::nullopt;
-
+#if defined(__cpp_lib_to_chars)
     double value = 0.0;
     const char* const text_begin = std::to_address(text.begin());
     const char* const text_end = std::to_address(text.end());
@@ -59,6 +104,26 @@ std::optional<double> ParseNumber(std::string_view text)
     if (error_code != std::errc() || parse_end != text_end)
         return std::nullopt;
     return value;
+#else
+    return detail::ParseNumberWithStream(text);
+#endif
+}
+
+namespace detail
+{
+std::optional<double> ParseNumberWithStream(std::string_view text)
+{
+    if (!HasDecimalNumberSyntax(text))
+        return std::nullopt;
+    // The classic locale reads a decimal point whatever the user's locale; std::strtod would not.
+    std::istringstream text_stream{std::string(text)};
+    text_stream.imbue(std::locale::classic());
+    double value = 0.0;
+    text_stream >> value;
+    if (text_stream.fail() || !text_stream.eof())
+        return std::nullopt;
+    return value;
+}
 }
 
 std::vector<std::string_view> SplitRunName(std::string_view run_name)

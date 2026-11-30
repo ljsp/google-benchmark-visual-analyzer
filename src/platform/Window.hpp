@@ -57,7 +57,7 @@ private:
 
     struct GlfwWindowDeleter
     {
-        void operator()(GLFWwindow* glfw_window) const;
+        void operator()(GLFWwindow* destroyed_window) const;
     };
 
     GlfwSession glfw_session;

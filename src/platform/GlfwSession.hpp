@@ -20,4 +20,7 @@ public:
 private:
     bool is_initialized = false;
 };
+
+// Asks GLFW for an OpenGL 3.3 core profile context in the next window it creates, on every platform.
+void HintOpenGl33CoreContext();
 }

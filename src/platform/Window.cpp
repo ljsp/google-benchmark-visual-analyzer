@@ -15,8 +15,6 @@ namespace gbva::platform
 {
 namespace
 {
-constexpr int opengl_major_version = 3;
-constexpr int opengl_minor_version = 3;
 constexpr const char* glsl_version = "#version 330 core";
 constexpr int vsync_swap_interval = 1;
 constexpr int minimized_sleep_milliseconds = 10;
@@ -37,9 +35,9 @@ void ConfigureImGui(float content_scale)
 }
 }
 
-void Window::GlfwWindowDeleter::operator()(GLFWwindow* glfw_window) const
+void Window::GlfwWindowDeleter::operator()(GLFWwindow* destroyed_window) const
 {
-    glfwDestroyWindow(glfw_window);
+    glfwDestroyWindow(destroyed_window);
 }
 
 Expected<std::unique_ptr<Window>, std::string> Window::Create(const WindowOptions& options)
@@ -72,9 +70,7 @@ Expected<void, std::string> Window::Initialize(const WindowOptions& options)
     if (!glfw_session.IsInitialized())
         return Unexpected(std::string("GLFW could not be initialised"));
 
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, opengl_major_version);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, opengl_minor_version);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    HintOpenGl33CoreContext();
     glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
     glfw_window.reset(glfwCreateWindow(options.width, options.height, options.title.c_str(), nullptr, nullptr));
     if (!glfw_window)

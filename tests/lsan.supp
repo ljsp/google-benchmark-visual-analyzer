@@ -1,0 +1,5 @@
+# LeakSanitizer suppressions for GBVA_ASAN builds on Linux and macOS.
+# Mesa keeps a few allocations of its EGL display and of its draw calls after GLFW terminates it. The driver is
+# unloaded by the time leaks are checked, so the stacks only name the functions that called into it.
+leak:_glfwInitEGL
+leak:ImGui_ImplOpenGL3_RenderDrawData

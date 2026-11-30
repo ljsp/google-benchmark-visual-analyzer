@@ -4,6 +4,7 @@
 #include <cmath>
 #include <format>
 #include <iterator>
+#include <utility>
 
 namespace gbva::chart
 {
@@ -75,7 +76,10 @@ std::optional<Series> MakeFitSeries(const BenchmarkFile& file, const Series& dat
     fit_series.color_index = data_series.color_index;
     for (const double x : SampleRange(minimum_x, maximum_x, is_geometric))
     {
-        fit_series.points.push_back({x, coefficient * (*complexity_function)(x) / divisor, {}, {}});
+        Point fit_point;
+        fit_point.x = x;
+        fit_point.y = coefficient * (*complexity_function)(x) / divisor;
+        fit_series.points.push_back(std::move(fit_point));
     }
     return fit_series;
 }

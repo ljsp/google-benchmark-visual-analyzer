@@ -43,3 +43,69 @@ jobs:
         with:
           name: charts
           path: docs/screenshots/
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # GLFW builds its X11 and Wayland backends and nfd uses GTK 3; Xvfb and Mesa give the PNG test
+      # an OpenGL context, so it draws instead of skipping.
+      - name: Install the build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ninja-build libgtk-3-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libxi-dev libwayland-dev libxkbcommon-dev wayland-protocols libgl1-mesa-dev \
+            libgl1-mesa-dri xvfb
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/CPM
+          key: cpm-linux-${{ hashFiles('cmake/Dependencies.cmake', 'cmake/CPM.cmake') }}
+
+      # GCC 14, the version the Linux build was verified with; the image's default is GCC 13.
+      - name: Configure
+        run: cmake --preset linux-release -DGBVA_WARNINGS_AS_ERRORS=ON -DCMAKE_C_COMPILER=gcc-14 -DCMAKE_CXX_COMPILER=g++-14
+
+      - name: Build
+        run: cmake --build --preset linux-release
+
+      - name: Test
+        run: xvfb-run --auto-servernum ctest --preset linux-release
+
+      - name: Render the website images
+        run: build/linux-release/bin/gbva batch site-charts.json
+
+      # The committed images come from Windows: Linux must write the same bytes.
+      - name: Check the images match the committed ones
+        run: git diff --exit-code -- docs/screenshots
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Ninja
+        run: brew install ninja
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/CPM
+          key: cpm-macos-${{ hashFiles('cmake/Dependencies.cmake', 'cmake/CPM.cmake') }}
+
+      - name: Configure
+        run: cmake --preset macos-release -DGBVA_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build --preset macos-release
+
+      # The PNG test skips itself when the runner gives no OpenGL context.
+      - name: Test
+        run: ctest --preset macos-release
+
+      - name: Render the website images
+        run: build/macos-release/bin/gbva batch site-charts.json
+
+      # The committed images come from Windows: macOS on ARM must write the same bytes.
+      - name: Check the images match the committed ones
+        run: git diff --exit-code -- docs/screenshots

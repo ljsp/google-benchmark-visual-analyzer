@@ -121,5 +121,31 @@ TEST(NameParserTest, ParsesOnlyWholeNumbers)
     EXPECT_FALSE(ParseNumber("8x").has_value());
     EXPECT_FALSE(ParseNumber("short_text").has_value());
 }
+
+// A BENCHMARK_CAPTURE name such as "nan" or "inf" is text, not a non-finite argument.
+TEST(NameParserTest, ReadsInfinityAndNanAsText)
+{
+    for (const std::string_view text : {"nan", "NaN", "inf", "-inf", "infinity"})
+    {
+        EXPECT_FALSE(ParseNumber(text).has_value()) << text;
+    }
+    const ParsedRunName parsed_name = ParseRunName("BM_Parse/nan");
+    ASSERT_EQ(parsed_name.arguments.size(), 1U);
+    EXPECT_FALSE(parsed_name.arguments[0].value.has_value());
+}
+
+// The stream fallback runs only where std::from_chars cannot read doubles (Apple's libc++), so every
+// platform checks here that both give the same answers.
+TEST(NameParserTest, StreamFallbackReadsNumbersAsFromCharsDoes)
+{
+    constexpr std::array<std::string_view, 20> texts = {"1024", "-1", "0.500", "1e3",        "2.5E-2", ".5", "5.",
+                                                        "-.25", "",   "8x",    "short_text", "+8",     " 8", "8 ",
+                                                        "0x10", "1e", "-",     ".",          "1.2.3",  "nan"};
+    for (const std::string_view text : texts)
+    {
+        EXPECT_EQ(detail::ParseNumberWithStream(text), ParseNumber(text)) << '"' << text << '"';
+    }
+    EXPECT_EQ(detail::ParseNumberWithStream("2.5E-2"), 0.025);
+}
 }
 }

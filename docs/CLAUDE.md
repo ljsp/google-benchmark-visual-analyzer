@@ -51,10 +51,10 @@ constexpr int default_image_width = 800;
 
 ## Rules
 
-- Work one milestone at a time, in order. At the end of each: build both presets, run tests, commit, then stop and report what was done and what is next. Do not start the next milestone without approval.
+- Work one milestone at a time, in order. At the end of each: build both presets (debug and release) of every platform the machine can build, run tests, commit, then stop and report what was done and what is next. Do not start the next milestone without approval.
 - Never commit third-party code or build folders; every dependency goes through `cmake/Dependencies.cmake` with a pinned tag. Pin each to its latest release at the time of M0 and write the versions in the README.
 - `gbva_core` and `gbva_chart` must not include ImGui, ImPlot, GLFW, GL or Windows headers; CMake enforces it through target dependencies.
-- Windows and MSVC only for now, but no Win32 API outside `src/platform/`, so other platforms can be added later.
+- Windows (MSVC), Linux (GCC) and macOS (Apple Clang) since M9; no operating-system API (Win32, POSIX, Cocoa) outside `src/platform/`, so other platforms can be added later.
 - Tests use GoogleTest only, one test executable discovered by CTest; every bug fixed gets a test first.
 - Modern C++20: RAII wrappers for GLFW, GL objects and ImGui contexts; no raw `new`/`delete`; `std::filesystem`, `std::span`, `std::string_view`; `namespace gbva`; errors returned as `Expected`, exceptions only at the parse boundary of nlohmann/json and caught there.
 - Every format detail of Google Benchmark JSON is checked against the fixtures from M1, not assumed.
